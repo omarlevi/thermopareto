@@ -9,6 +9,7 @@ ca   = json.loads((root / "results/ca_trace.json").read_text())
 nuc  = json.loads((root / "results/nuc_trace.json").read_text())
 res  = json.loads((root / "results/stability_results.json").read_text())
 kin  = json.loads((root / "results/kinetics_results.json").read_text())
+tsp  = json.loads((root / "results/temstapro_results.json").read_text())
 
 cand_txt = (root / "results/candidates_top60.txt").read_text().split()
 cands = [{"m": t.split(":")[0], "d": float(t.split(":")[1])} for t in cand_txt]
@@ -42,6 +43,7 @@ payload = {
     "catalytic": CATALYTIC,
     "domains": DOM,
     "kin": kin,
+    "tsp": tsp,
 }
 
 HTML = """<!DOCTYPE html>
@@ -159,6 +161,8 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-si
   <div class="tiles">
     <div class="tile pass"><div class="k">P1 Recovery</div><div class="v">3/5</div>
       <div class="n">published stabilisers in the top decile of 16,378. Chance predicts 0.5. <b>p = 0.0086</b></div></div>
+    <div class="tile pass"><div class="k">Second method</div><div class="v">8/9</div>
+      <div class="n">stability mutations above wild type on an independent sequence model, p&nbsp;=&nbsp;0.0195</div></div>
     <div class="tile"><div class="k">Specificity</div><div class="v">95.4<span style="font-size:1rem"> vs </span>51.6</div>
       <div class="n">median percentile: stabilisers vs dsRNA controls. Right direction, but p&nbsp;=&nbsp;0.178 at n&nbsp;=&nbsp;5</div></div>
     <div class="tile hot"><div class="k">Mutations scored</div><div class="v">16,378</div>
@@ -199,6 +203,27 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-si
     <h3>Published variants, stability axis</h3>
     <p><b>V7abcd</b>, the variant that keeps ~90% of wild-type activity, scores highest of the four.</p>
     <div class="scroll"><table id="t-var"><thead><tr><th>Variant</th><th>n</th><th>&Sigma;&Delta;&Delta;G</th><th>mean</th><th>Published</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="card good">
+    <h3>Independent confirmation <span class="pill pass">Second method agrees</span></h3>
+    <p>One model can be lucky. So we ran the whole benchmark again through a method that shares nothing
+    with the first: <b>TemStaPro</b>, which reads sequence through a protein language model, where
+    ProteinMPNN-ddG reads 3D structure. Different inputs, different training data, different failure modes.
+    Run on a second Vecura account in parallel, because the platform allows one job at a time.</p>
+    <div class="scroll"><table id="t-tsp"><thead><tr><th>Group</th><th>Above wild type</th><th>p</th><th>Reading</th></tr></thead><tbody></tbody></table></div>
+    <p>Both methods enrich real stability mutations and both leave the dsRNA controls at chance. That is
+    the same specificity result twice, from two architectures with nothing in common.</p>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--gold)">
+    <h3>The shared failure</h3>
+    <p><span class="m">N433T</span> is the one published stabiliser <b>both</b> methods miss — bottom 5% on
+    structure, below wild type on sequence. Its published mechanism is the <b>CTD&ndash;NTD interface</b>, a
+    contact between two domains of the protein.</p>
+    <p>A single-chain folding model cannot see a quaternary contact. Neither can a sequence model. Two
+    unrelated methods fail for one shared, explainable reason — which tells you exactly where this
+    approach stops being trustworthy, and it is not a vague caveat but a named structural blind spot.</p>
   </div>
 
   <div class="card" style="border-left:3px solid var(--ember)">
@@ -378,6 +403,13 @@ function fillTable(id, rows, cls) {
 }
 fillTable('#t-stab', D.stab, '');
 fillTable('#t-ctrl', D.ctrl, 'ctrl');
+document.querySelector('#t-tsp tbody').innerHTML = [
+  ['Published thermostable variants', D.tsp.variants_above_wt, D.tsp.variants_p, 'all four, in order'],
+  ['Published single stabilisers', D.tsp.stabilisers_above_wt, D.tsp.stabilisers_p, 'same miss as the structure model'],
+  ['<b>Combined stability mutations</b>', '<b>'+D.tsp.combined+'</b>', D.tsp.combined_p, '<b>significant</b>'],
+  ['dsRNA controls', D.tsp.controls_above_wt, D.tsp.controls_p, 'exactly chance, as it should be'],
+  ['Our candidates', D.tsp.candidates_above_wt, null, D.tsp.double_backed.length+' backed by both methods'],
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]===null?'&mdash;':r[2].toFixed(4)}</td><td style="white-space:normal">${r[3]}</td></tr>`).join('');
 document.querySelector('#t-kin tbody').innerHTML = [
   {name:'Wild type', n:0, d:0, sd:D.kin.wild_type.SD_total, act:'baseline'},
   ...D.kin.variants.map(v=>({name:v.name, n:v.n_muts, d:v.delta_vs_WT, sd:v.SD_total,

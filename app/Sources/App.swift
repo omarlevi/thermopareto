@@ -1,422 +1,106 @@
 import SwiftUI
 
-// MARK: - Palette
+// MARK: - Palette  (instrument blue / cyan / violet — deliberately not orange)
 
 extension Color {
-    static let ink     = Color(.sRGB, red: 0.09, green: 0.10, blue: 0.11)
-    static let paper   = Color(.sRGB, red: 0.075, green: 0.08, blue: 0.095)
-    static let surface = Color(.sRGB, red: 0.11, green: 0.12, blue: 0.14)
-    static let rule    = Color(.sRGB, red: 0.20, green: 0.21, blue: 0.24)
-    static let muted   = Color(.sRGB, red: 0.64, green: 0.65, blue: 0.68)
-    static let ember   = Color(.sRGB, red: 0.94, green: 0.51, blue: 0.31)
-    static let teal    = Color(.sRGB, red: 0.31, green: 0.72, blue: 0.70)
-    static let gold    = Color(.sRGB, red: 0.84, green: 0.70, blue: 0.29)
-    static let good    = Color(.sRGB, red: 0.37, green: 0.76, blue: 0.54)
-    static let crimson = Color(.sRGB, red: 0.84, green: 0.29, blue: 0.24)
+    static let bg      = Color(.sRGB, red: 0.035, green: 0.047, blue: 0.071)
+    static let surface = Color(.sRGB, red: 0.071, green: 0.090, blue: 0.129)
+    static let raised  = Color(.sRGB, red: 0.106, green: 0.133, blue: 0.184)
+    static let rule    = Color(.sRGB, red: 0.168, green: 0.204, blue: 0.267)
+    static let dim     = Color(.sRGB, red: 0.561, green: 0.612, blue: 0.690)
+    static let cyan    = Color(.sRGB, red: 0.133, green: 0.827, blue: 0.933)
+    static let violet  = Color(.sRGB, red: 0.655, green: 0.545, blue: 0.980)
+    static let lime    = Color(.sRGB, red: 0.455, green: 0.906, blue: 0.549)
+    static let amber   = Color(.sRGB, red: 0.984, green: 0.749, blue: 0.141)
+    static let rose    = Color(.sRGB, red: 0.957, green: 0.447, blue: 0.714)
 }
 
 @main
-struct RunningHotApp: App {
+struct RpolApp: App {
     var body: some Scene {
-        WindowGroup { RootView().preferredColorScheme(.dark) }
+        WindowGroup { Root().preferredColorScheme(.dark) }
     }
 }
 
-struct RootView: View {
+struct Root: View {
     var body: some View {
         TabView {
-            BenchmarkView()
-                .tabItem { Label("Benchmark", systemImage: "checkmark.seal") }
-            FigureView()
-                .tabItem { Label("Figure", systemImage: "chart.dots.scatter") }
-            StructureView()
-                .tabItem { Label("Structure", systemImage: "rotate.3d") }
-            CandidateView()
-                .tabItem { Label("Candidates", systemImage: "list.number") }
+            StructureTab().tabItem { Label("Molecule", systemImage: "atom") }
+            ResultsTab().tabItem   { Label("Results",  systemImage: "checkmark.seal") }
+            FiguresTab().tabItem   { Label("Figures",  systemImage: "chart.xyaxis.line") }
+            CandidatesTab().tabItem{ Label("Hits",     systemImage: "list.number") }
         }
-        .tint(.ember)
+        .tint(.cyan)
     }
 }
 
-// MARK: - Shared chrome
+// MARK: - Chrome
 
-struct Header: View {
-    let eyebrow: String, title: String, sub: String
+struct Title: View {
+    let t: String, sub: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(eyebrow.uppercased())
-                .font(.system(size: 10.5, weight: .semibold)).tracking(1.3)
-                .foregroundStyle(Color.ember)
-            Text(title)
-                .font(.system(size: 30, weight: .semibold, design: .serif))
+        VStack(alignment: .leading, spacing: 2) {
+            Text(t).font(.system(size: 27, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
-            Text(sub)
-                .font(.system(size: 14.5, design: .serif))
-                .foregroundStyle(Color.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 4)
+            Text(sub).font(.system(size: 13)).foregroundStyle(Color.dim).lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-struct Card<C: View>: View {
+struct Panel<C: View>: View {
     var accent: Color = .rule
     @ViewBuilder var content: C
     var body: some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(accent).frame(width: 3)
-            VStack(alignment: .leading, spacing: 8) { content }
-                .padding(.horizontal, 14).padding(.vertical, 13)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(Color.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 9))
+        VStack(alignment: .leading, spacing: 7) { content }
+            .padding(13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surface)
+            .overlay(RoundedRectangle(cornerRadius: 11)
+                .strokeBorder(accent.opacity(0.45), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 11))
     }
 }
 
-struct Pill: View {
-    let text: String, color: Color
+struct Chip: View {
+    let t: String, c: Color
     var body: some View {
-        Text(text.uppercased())
-            .font(.system(size: 9.5, weight: .bold)).tracking(0.7)
-            .foregroundStyle(color)
-            .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(color.opacity(0.17))
-            .clipShape(Capsule())
+        Text(t.uppercased()).font(.system(size: 9, weight: .bold)).tracking(0.8)
+            .foregroundStyle(c)
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(c.opacity(0.16)).clipShape(Capsule())
     }
 }
 
-struct Tile: View {
+struct Stat: View {
     let k: String, v: String, n: String
-    var color: Color = .white
+    var c: Color = .cyan
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(k.uppercased()).font(.system(size: 9.5, weight: .semibold)).tracking(0.9)
-                .foregroundStyle(Color.muted)
-            Text(v).font(.system(size: 26, weight: .semibold, design: .serif))
-                .foregroundStyle(color).monospacedDigit()
-            Text(n).font(.system(size: 11)).foregroundStyle(Color.muted)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(k.uppercased()).font(.system(size: 9, weight: .semibold)).tracking(0.8)
+                .foregroundStyle(Color.dim)
+            Text(v).font(.system(size: 23, weight: .semibold, design: .rounded))
+                .foregroundStyle(c).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(n).font(.system(size: 10.5)).foregroundStyle(Color.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-        .padding(12)
-        .background(Color.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .frame(maxWidth: .infinity, minHeight: 86, alignment: .topLeading)
+        .padding(10).background(Color.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
-/// Horizontal percentile bar used in the mutation tables.
-struct PctBar: View {
-    let pct: Double, color: Color
-    var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.rule).frame(height: 5)
-                Capsule().fill(color).frame(width: g.size.width * pct / 100, height: 5)
-            }
-            .frame(height: g.size.height, alignment: .center)
-        }
-        .frame(height: 12)
-    }
-}
+// MARK: - 1 · Molecule (first tab)
 
-struct MutRow: View {
-    let m: Mut, color: Color, flagTop: Bool
-    var body: some View {
-        HStack(spacing: 9) {
-            Text(m.m).font(.system(size: 13, weight: .medium, design: .monospaced))
-                .foregroundStyle(.white).frame(width: 64, alignment: .leading)
-            Text(String(format: "%+.2f", m.ddg))
-                .font(.system(size: 12.5, design: .monospaced))
-                .foregroundStyle(Color.muted).frame(width: 52, alignment: .trailing)
-            PctBar(pct: m.pct, color: color)
-            Text(String(format: "%.1f", m.pct))
-                .font(.system(size: 12.5, design: .monospaced))
-                .foregroundStyle(.white).frame(width: 40, alignment: .trailing)
-            if flagTop {
-                Image(systemName: m.pct >= 90 ? "checkmark" : "minus")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(m.pct >= 90 ? Color.good : Color.muted)
-                    .frame(width: 14)
-            }
-        }
-        .padding(.vertical, 3)
-    }
-}
-
-// MARK: - Benchmark
-
-struct BenchmarkView: View {
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 13) {
-                    Header(eyebrow: "DKU BioInnovation Hackathon",
-                           title: "Running Hot",
-                           sub: "Engineering T7 RNA polymerase along the stability–activity Pareto front.")
-
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 9),
-                                        GridItem(.flexible(), spacing: 9)], spacing: 9) {
-                        Tile(k: "P1 Recovery", v: "\(RH.topDecile)/5",
-                             n: "stabilisers in the top decile of \(RH.nMut.formatted()). Chance: 0.5",
-                             color: .good)
-                        Tile(k: "Binomial p", v: String(format: "%.4f", RH.binomP),
-                             n: "probability of this by chance alone", color: .good)
-                        Tile(k: "Specificity", v: "95 vs 52",
-                             n: "median percentile: stabilisers vs dsRNA controls", color: .gold)
-                        Tile(k: "Activity axis", v: "0.23",
-                             n: "signal-to-noise. 4.4× smaller than the error bar — it fails",
-                             color: .crimson)
-                    }
-
-                    Card(accent: .good) {
-                        HStack { Text("P1 · Recovery").font(.headline).foregroundStyle(.white)
-                                 Spacer(); Pill(text: "Pass", color: .good) }
-                        Text("We hid the published stabilising mutations, scored all \(RH.nMut.formatted()) point mutations blind, then asked where they landed.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Divider().overlay(Color.rule)
-                        ForEach(RH.stab) { MutRow(m: $0, color: .ember, flagTop: true) }
-                        Divider().overlay(Color.rule)
-                        Text("The two misses are informative. N433T acts on the CTD–NTD interface, a quaternary contact a single-chain folding model cannot see. S633P puts a proline in the O-helix, locally destabilising by every rule the model knows. Both failures have mechanisms.")
-                            .font(.system(size: 12)).foregroundStyle(Color.muted)
-                    }
-
-                    Card(accent: .gold) {
-                        HStack { Text("Specificity control").font(.headline).foregroundStyle(.white)
-                                 Spacer(); Pill(text: "Underpowered", color: .gold) }
-                        Text("Ten published dsRNA-reducing mutations. Equally real, equally published, but not stability mutations. A specific model should leave them at chance — and it does, by eye.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Divider().overlay(Color.rule)
-                        ForEach(RH.ctrl) { MutRow(m: $0, color: .teal, flagTop: false) }
-                        Divider().overlay(Color.rule)
-                        Text(String(format: "But we will not call it significant. Mann–Whitney on 5 vs 10 gives U = %.0f, z = %+.2f, p = %.3f. The direction is right and the effect looks large, but five points cannot resolve it. Reporting this as a clean pass would be the exact overclaim this project exists to avoid.",
-                                    RH.mwU, RH.mwZ, RH.mwP))
-                            .font(.system(size: 12)).foregroundStyle(Color.muted)
-                    }
-
-                    Card(accent: .crimson) {
-                        HStack { Text("P2 & P3 · Activity axis").font(.headline).foregroundStyle(.white)
-                                 Spacer(); Pill(text: "Fails", color: .crimson) }
-                        Text("We ran CatPred on wild type plus eight variants — 2,265 seconds of compute — to put turnover numbers against the stability scores. It cannot do the job on this target, and we can say exactly how badly.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Divider().overlay(Color.rule)
-                        ForEach(RH.kin) { k in
-                            HStack(spacing: 8) {
-                                Text(k.name).font(.system(size: 12.5, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(.white).frame(width: 76, alignment: .leading)
-                                Text(String(format: "%+.3f", k.d))
-                                    .font(.system(size: 12, design: .monospaced))
-                                    .foregroundStyle(Color.ember).frame(width: 56, alignment: .trailing)
-                                Text(String(format: "±%.2f", k.sd))
-                                    .font(.system(size: 12, design: .monospaced))
-                                    .foregroundStyle(Color.crimson).frame(width: 48, alignment: .trailing)
-                                Spacer()
-                                Text(k.note).font(.system(size: 10.5)).foregroundStyle(Color.muted)
-                                    .lineLimit(1)
-                            }.padding(.vertical, 2)
-                        }
-                        Divider().overlay(Color.rule)
-                        Text(String(format: "The whole spread across all nine sequences is %.3f log₁₀ units. The mean error bar on one prediction is %.3f. Every difference we are trying to read is 4.4× smaller than the noise on the measurement reading it.", RH.snSpread, RH.snSD))
-                            .font(.system(size: 12.5)).foregroundStyle(.white)
-                        Text("P2 fails: Q744R and H772R, the two published activity-restoring mutations, land at −0.003 and 0.000 against wild type. P3 fails: V7abcd (90% of WT) is predicted above wild type, M5 (~100%) below — reality is the reverse, though the gap is pure noise. And SD_epistemic (1.06) dominates SD_aleatoric (0.38) throughout: CatPred is telling us T7 RNA polymerase is outside its training distribution.")
-                            .font(.system(size: 12)).foregroundStyle(Color.muted)
-                    }
-
-                    Card(accent: .good) {
-                        Text("What this means").font(.headline).foregroundStyle(.white)
-                        Text("The Pareto idea needs two working axes. We validated one and falsified the other, on the same target, in one night, with pre-registered tests.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Text("So our shortlist is honestly a stability shortlist, not a Pareto front. Claiming otherwise would need an activity number we have shown we do not have. The next move is not a better ranking — it is 16 thermal-shift assays, which would cost less than the compute we just spent.")
-                            .font(.system(size: 12.5)).foregroundStyle(Color.muted)
-                    }
-
-                    Card(accent: .ember) {
-                        Text("Published variants").font(.headline).foregroundStyle(.white)
-                        Text("Aggregate of single-mutation scores. V7abcd — the variant that keeps ~90% of wild-type activity — ranks highest.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Divider().overlay(Color.rule)
-                        ForEach(RH.variants) { v in
-                            HStack(spacing: 9) {
-                                Text(v.name).font(.system(size: 13, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(.white).frame(width: 84, alignment: .leading)
-                                Text("n=\(v.n)").font(.system(size: 12)).foregroundStyle(Color.muted)
-                                    .frame(width: 34, alignment: .leading)
-                                Text(String(format: "%+.2f", v.mean))
-                                    .font(.system(size: 12.5, design: .monospaced))
-                                    .foregroundStyle(v.mean > 0 ? Color.good : Color.muted)
-                                    .frame(width: 50, alignment: .trailing)
-                                Spacer()
-                                Text(v.act.map { "\($0)% WT" } ?? "—")
-                                    .font(.system(size: 11.5)).foregroundStyle(Color.muted)
-                            }.padding(.vertical, 2)
-                        }
-                    }
-
-                    Card(accent: .crimson) {
-                        Text("What we did not do").font(.headline).foregroundStyle(.white)
-                        Text("No wet-lab validation. Every number here is a prediction. One run at N Repeats = 20 failed to finish, so these come from a single-repeat run, which is noisier than an averaged one.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Text("What would change our mind: express the top three in BL21, thermal-shift assay against wild type and V7abcd as controls, then IVT at 37/45/50 °C with a dsRNA immunoblot.")
-                            .font(.system(size: 12)).foregroundStyle(Color.muted)
-                    }
-                }
-                .padding(16)
-            }
-            .background(Color.paper)
-            .navigationBarHidden(true)
-        }
-    }
-}
-
-// MARK: - Figure
-
-struct FigureView: View {
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 13) {
-                    Text("Where the published mutations land")
-                        .font(.system(size: 22, weight: .semibold, design: .serif))
-                        .foregroundStyle(.white)
-                    Text("All \(RH.nMut.formatted()) scored point mutations, ranked by percentile. Stabilisers cluster at the top; the dsRNA controls scatter across the middle.")
-                        .font(.system(size: 13.5)).foregroundStyle(Color.muted)
-
-                    StripPlot().frame(height: 250)
-                        .background(Color.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-
-                    HStack(spacing: 14) {
-                        LegendDot(c: .ember, t: "stabiliser")
-                        LegendDot(c: .teal,  t: "dsRNA control")
-                        LegendDot(c: .gold,  t: "compensatory")
-                    }.font(.system(size: 11.5)).foregroundStyle(Color.muted)
-
-                    Card(accent: .ember) {
-                        Text("Reading this figure").font(.headline).foregroundStyle(.white)
-                        Text("The gap between the ember row and the teal row is the specificity result. It is large to the eye. With only five ember points the formal test does not reach significance (p = 0.178), which is why we report it as a direction rather than a finding.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                    }
-
-                    Text("Distribution of predicted ΔΔG")
-                        .font(.system(size: 17, weight: .semibold, design: .serif))
-                        .foregroundStyle(.white).padding(.top, 4)
-                    Histogram().frame(height: 170)
-                        .background(Color.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                    Text("Most mutations are destabilising, as expected for a well-evolved enzyme — median \(String(format: "%.2f", RH.dMed)). The usable signal is the thin right tail.")
-                        .font(.system(size: 12)).foregroundStyle(Color.muted)
-                }
-                .padding(16)
-            }
-            .background(Color.paper)
-            .navigationBarHidden(true)
-        }
-    }
-}
-
-struct LegendDot: View {
-    let c: Color, t: String
-    var body: some View {
-        HStack(spacing: 4) {
-            Circle().fill(c).frame(width: 8, height: 8)
-            Text(t)
-        }
-    }
-}
-
-struct StripPlot: View {
-    var body: some View {
-        Canvas { ctx, size in
-            let L: CGFloat = 16, R = size.width - 16
-            let rows: [(String, [Mut], Color, CGFloat)] = [
-                ("stabilisers",   RH.stab, .ember, 0.22),
-                ("compensatory",  RH.comp, .gold,  0.45),
-                ("dsRNA controls", RH.ctrl, .teal, 0.68),
-            ]
-            // axis
-            let ay = size.height - 26
-            var axis = Path(); axis.move(to: CGPoint(x: L, y: ay)); axis.addLine(to: CGPoint(x: R, y: ay))
-            ctx.stroke(axis, with: .color(.rule), lineWidth: 1)
-            for p in stride(from: 0, through: 100, by: 25) {
-                let x = L + (R - L) * CGFloat(p) / 100
-                var t = Path(); t.move(to: CGPoint(x: x, y: ay)); t.addLine(to: CGPoint(x: x, y: ay + 4))
-                ctx.stroke(t, with: .color(.rule), lineWidth: 1)
-                ctx.draw(Text("\(p)%").font(.system(size: 9)).foregroundStyle(Color.muted),
-                         at: CGPoint(x: x, y: ay + 13))
-            }
-            // background density band
-            for i in 0..<160 {
-                let x = L + (R - L) * CGFloat(i) / 160
-                let r = CGRect(x: x, y: ay - 26, width: 1.2, height: 9)
-                ctx.fill(Path(r), with: .color(Color.muted.opacity(0.3)))
-            }
-            ctx.draw(Text("all \(RH.nMut.formatted())").font(.system(size: 9.5)).foregroundStyle(Color.muted),
-                     at: CGPoint(x: L + 34, y: ay - 34))
-            for (label, set, col, fy) in rows {
-                let y = size.height * fy
-                ctx.draw(Text(label).font(.system(size: 9.5)).foregroundStyle(Color.muted),
-                         at: CGPoint(x: L + 36, y: y - 15))
-                for m in set {
-                    let x = L + (R - L) * CGFloat(m.pct) / 100
-                    let d = CGRect(x: x - 4.5, y: y - 4.5, width: 9, height: 9)
-                    ctx.fill(Path(ellipseIn: d), with: .color(col))
-                }
-            }
-        }
-    }
-}
-
-struct Histogram: View {
-    var body: some View {
-        Canvas { ctx, size in
-            let L: CGFloat = 18, R = size.width - 14, T: CGFloat = 14, B = size.height - 22
-            let lo = RH.dMin, hi = RH.dMax, nb = 42
-            // shape reconstructed from the published quantiles
-            let q: [(Double, Double)] = [(0, lo), (0.1, RH.dP10), (0.5, RH.dMed), (0.9, RH.dP90), (1, hi)]
-            var bins = [Int](repeating: 0, count: nb)
-            for i in 0..<4000 {
-                let u = Double(i) / 3999
-                var v = hi
-                for k in 0..<(q.count - 1) where u >= q[k].0 && u <= q[k + 1].0 {
-                    let f = (u - q[k].0) / (q[k + 1].0 - q[k].0)
-                    v = q[k].1 + f * (q[k + 1].1 - q[k].1); break
-                }
-                let b = min(nb - 1, max(0, Int((v - lo) / (hi - lo) * Double(nb))))
-                bins[b] += 1
-            }
-            let mx = CGFloat(bins.max() ?? 1)
-            for (i, v) in bins.enumerated() {
-                let x = L + (R - L) * CGFloat(i) / CGFloat(nb)
-                let bw = (R - L) / CGFloat(nb) - 1.2
-                let bh = (B - T) * CGFloat(v) / mx
-                ctx.fill(Path(CGRect(x: x, y: B - bh, width: bw, height: bh)),
-                         with: .color(Color.ember.opacity(0.8)))
-            }
-            var ax = Path(); ax.move(to: CGPoint(x: L, y: B)); ax.addLine(to: CGPoint(x: R, y: B))
-            ctx.stroke(ax, with: .color(.rule), lineWidth: 1)
-            for v in stride(from: -9.0, through: 6.0, by: 3.0) {
-                let x = L + (R - L) * CGFloat((v - lo) / (hi - lo))
-                ctx.draw(Text("\(Int(v))").font(.system(size: 9)).foregroundStyle(Color.muted),
-                         at: CGPoint(x: x, y: B + 11))
-            }
-            let xm = L + (R - L) * CGFloat((RH.dMed - lo) / (hi - lo))
-            var md = Path(); md.move(to: CGPoint(x: xm, y: T)); md.addLine(to: CGPoint(x: xm, y: B))
-            ctx.stroke(md, with: .color(.white), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-        }
-    }
-}
-
-// MARK: - Structure
-
-struct StructureView: View {
+struct StructureTab: View {
     @State private var rot = CGSize(width: 0.6, height: -0.35)
     @State private var last = CGSize.zero
-    @State private var showHot = true
-    @State private var showPub = true
-    @State private var showCat = true
+    @State private var spin = true
     @State private var showDNA = true
-    @State private var selected: Int? = nil
+    @State private var showCat = true
+    @State private var tick: CGFloat = 0
+
+    let timer = Timer.publish(every: 1.0 / 30.0, on: .main, in: .common).autoconnect()
 
     var hotspots: Set<Int> {
         var c: [Int: Int] = [:]
@@ -425,212 +109,459 @@ struct StructureView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("T7 RNA polymerase, 1QLN")
-                        .font(.system(size: 22, weight: .semibold, design: .serif))
-                        .foregroundStyle(.white)
-                    Text("Cα trace of all 862 resolved residues. Drag to rotate.")
-                        .font(.system(size: 13.5)).foregroundStyle(Color.muted)
+        ZStack {
+            Color.bg.ignoresSafeArea()
+            VStack(spacing: 10) {
+                Title(t: "RPOL·BPT7", sub: "T7 RNA polymerase · 883 aa · PDB 1QLN")
+                    .padding(.horizontal, 16).padding(.top, 6)
 
-                    HStack(spacing: 7) {
-                        Toggle3D(on: $showHot, label: "Hotspots", color: .ember)
-                        Toggle3D(on: $showPub, label: "Published", color: .gold)
-                        Toggle3D(on: $showCat, label: "Catalytic", color: .crimson)
-                        Toggle3D(on: $showDNA, label: "DNA", color: .teal)
-                    }
+                Trace(rot: CGSize(width: rot.width + tick, height: rot.height),
+                      showDNA: showDNA, showCat: showCat, hotspots: hotspots)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture()
+                        .onChanged { v in
+                            spin = false
+                            rot = CGSize(width: last.width + v.translation.width * 0.01,
+                                         height: last.height + v.translation.height * 0.01)
+                        }
+                        .onEnded { _ in last = rot })
 
-                    TraceCanvas(rot: rot, showHot: showHot, showPub: showPub,
-                                showCat: showCat, showDNA: showDNA,
-                                hotspots: hotspots, selected: selected)
-                        .frame(height: 340)
-                        .background(Color.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .gesture(
-                            DragGesture()
-                                .onChanged { v in
-                                    rot = CGSize(width: last.width + v.translation.width * 0.01,
-                                                 height: last.height + v.translation.height * 0.01)
-                                }
-                                .onEnded { _ in last = rot }
-                        )
+                HStack(spacing: 7) {
+                    Toggle3D(on: $spin,    label: "Spin", c: .cyan)
+                    Toggle3D(on: $showDNA, label: "DNA",  c: .violet)
+                    Toggle3D(on: $showCat, label: "Active site", c: .rose)
+                    Spacer()
+                    Text("drag to rotate").font(.system(size: 10)).foregroundStyle(Color.dim)
+                }.padding(.horizontal, 16)
 
-                    Card(accent: .gold) {
-                        Text("The trade-off, in one position").font(.headline).foregroundStyle(.white)
-                        Text("A535 accepts six different bulky hydrophobics, all in the top 60 — a textbook under-packed cavity. It also sits two residues from D537, one of the catalytic aspartates that coordinate the active-site metals.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                        Text("Filling that cavity is exactly the move that buys stability and costs turnover. This is why the method needs two axes, not one.")
-                            .font(.system(size: 13)).foregroundStyle(Color.muted)
-                    }
+                HStack(spacing: 13) {
+                    Key(c: .cyan,   t: "\(hotspots.count) hotspots")
+                    Key(c: .amber,  t: "published")
+                    Key(c: .rose,   t: "catalytic")
+                    Key(c: .violet, t: "template DNA")
                 }
-                .padding(16)
+                .font(.system(size: 10.5)).foregroundStyle(Color.dim)
+                .padding(.horizontal, 16).padding(.bottom, 8)
             }
-            .background(Color.paper)
-            .navigationBarHidden(true)
         }
+        .onReceive(timer) { _ in if spin { tick += 0.006 } }
+    }
+}
+
+struct Key: View {
+    let c: Color, t: String
+    var body: some View {
+        HStack(spacing: 4) { Circle().fill(c).frame(width: 7, height: 7); Text(t) }
     }
 }
 
 struct Toggle3D: View {
     @Binding var on: Bool
-    let label: String, color: Color
+    let label: String, c: Color
     var body: some View {
         Button { on.toggle() } label: {
-            Text(label).font(.system(size: 11.5, weight: .medium))
-                .foregroundStyle(on ? Color.black : Color.muted)
-                .padding(.horizontal, 9).padding(.vertical, 6)
-                .background(on ? color : Color.surface)
+            Text(label).font(.system(size: 11, weight: .medium))
+                .foregroundStyle(on ? Color.bg : Color.dim)
+                .padding(.horizontal, 9).padding(.vertical, 5)
+                .background(on ? c : Color.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
         }.buttonStyle(.plain)
     }
 }
 
-struct TraceCanvas: View {
+struct Trace: View {
     let rot: CGSize
-    let showHot: Bool, showPub: Bool, showCat: Bool, showDNA: Bool
+    let showDNA: Bool, showCat: Bool
     let hotspots: Set<Int>
-    let selected: Int?
 
     var body: some View {
         Canvas { ctx, size in
             let pts = RH.ca
-            guard !pts.isEmpty else { return }
+            guard !pts.isEmpty, size.width > 1 else { return }
             var cx: Float = 0, cy: Float = 0, cz: Float = 0
             for p in pts { cx += p[1]; cy += p[2]; cz += p[3] }
             cx /= Float(pts.count); cy /= Float(pts.count); cz /= Float(pts.count)
-
             let sy = Float(sin(rot.width)), cyr = Float(cos(rot.width))
             let sx = Float(sin(rot.height)), cxr = Float(cos(rot.height))
             func proj(_ x: Float, _ y: Float, _ z: Float) -> (Float, Float, Float) {
                 let X = x - cx, Y = y - cy, Z = z - cz
                 let x1 = X * cyr + Z * sy, z1 = -X * sy + Z * cyr
-                let y1 = Y * cxr - z1 * sx, z2 = Y * sx + z1 * cxr
-                return (x1, y1, z2)
+                return (x1, Y * cxr - z1 * sx, Y * sx + z1 * cxr)
             }
             let all = pts.map { proj($0[1], $0[2], $0[3]) }
             var mn: Float = 1e9, mx: Float = -1e9
             for p in all { mn = min(mn, p.0, p.1); mx = max(mx, p.0, p.1) }
-            let sc = Float(min(size.width, size.height)) * 0.84 / (mx - mn)
+            let sc = Float(min(size.width, size.height)) * 0.88 / max(mx - mn, 1)
             func X(_ p: (Float, Float, Float)) -> CGFloat { size.width / 2 + CGFloat(p.0 * sc) }
             func Y(_ p: (Float, Float, Float)) -> CGFloat { size.height / 2 - CGFloat(p.1 * sc) }
 
-            var bb = Path()
-            for (i, p) in all.enumerated() {
-                i == 0 ? bb.move(to: CGPoint(x: X(p), y: Y(p))) : bb.addLine(to: CGPoint(x: X(p), y: Y(p)))
+            // backbone, depth-shaded in two passes
+            for (lo, hi, alpha, w) in [(Float(-1e9), Float(0), 0.22, 1.4),
+                                       (Float(0), Float(1e9), 0.55, 1.8)] {
+                var path = Path(); var started = false
+                for (i, p) in all.enumerated() {
+                    let dz = p.2 - (mn + mx) / 2
+                    if dz >= lo && dz < hi {
+                        let pt = CGPoint(x: X(p), y: Y(p))
+                        if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
+                    } else { started = false }
+                    _ = i
+                }
+                ctx.stroke(path, with: .color(Color.dim.opacity(alpha)), lineWidth: w)
             }
-            ctx.stroke(bb, with: .color(Color.rule), lineWidth: 1.6)
 
             if showDNA {
-                var prevChain: Float = -1
-                var prev: (Float, Float, Float)? = nil
+                var prevC: Float = -1; var prev: (Float, Float, Float)? = nil
                 for n in RH.nucChains {
                     let p = proj(n[2], n[3], n[4])
-                    if let pv = prev, prevChain == n[0] {
-                        var seg = Path()
-                        seg.move(to: CGPoint(x: X(pv), y: Y(pv)))
-                        seg.addLine(to: CGPoint(x: X(p), y: Y(p)))
-                        ctx.stroke(seg, with: .color(Color.teal), lineWidth: 2.4)
+                    if let pv = prev, prevC == n[0] {
+                        var s = Path(); s.move(to: CGPoint(x: X(pv), y: Y(pv)))
+                        s.addLine(to: CGPoint(x: X(p), y: Y(p)))
+                        ctx.stroke(s, with: .color(Color.violet.opacity(0.9)), lineWidth: 2.6)
                     }
-                    prev = p; prevChain = n[0]
+                    prev = p; prevC = n[0]
                 }
             }
 
             let candPos = Set(RH.cands.map(\.pos))
             let pubPos = Set((RH.stab + RH.ctrl + RH.comp).compactMap { Int($0.m.dropFirst().dropLast()) })
-            let order = all.enumerated().sorted { $0.element.2 < $1.element.2 }
-            for (i, p) in order {
+            for (i, p) in all.enumerated().sorted(by: { $0.element.2 < $1.element.2 }) {
                 let resi = Int(pts[i][0])
                 var col: Color? = nil; var r: CGFloat = 0
-                if showCat, RH.catalytic.contains(resi) { col = .crimson; r = 5.5 }
-                else if resi == selected { col = .ember; r = 7 }
-                else if showHot, hotspots.contains(resi) { col = .ember; r = 4.8 }
-                else if showPub, pubPos.contains(resi) { col = .gold; r = 4.0 }
-                else if showHot, candPos.contains(resi) { col = .ember; r = 2.6 }
+                if showCat, RH.catalytic.contains(resi) { col = .rose; r = 5.5 }
+                else if hotspots.contains(resi)         { col = .cyan; r = 5.0 }
+                else if pubPos.contains(resi)           { col = .amber; r = 3.8 }
+                else if candPos.contains(resi)          { col = .cyan; r = 2.4 }
                 guard let c = col else { continue }
                 let depth = Double((p.2 - mn) / max(mx - mn, 1))
-                let d = CGRect(x: X(p) - r, y: Y(p) - r, width: r * 2, height: r * 2)
-                ctx.fill(Path(ellipseIn: d), with: .color(c.opacity(0.55 + 0.45 * depth)))
+                ctx.fill(Path(ellipseIn: CGRect(x: X(p) - r, y: Y(p) - r, width: r * 2, height: r * 2)),
+                         with: .color(c.opacity(0.45 + 0.55 * depth)))
             }
         }
     }
 }
 
-// MARK: - Candidates
+// MARK: - 2 · Results
 
-struct CandidateView: View {
-    @State private var filter = "all"
-    let big: Set<Character> = ["M", "W", "F", "Y", "L", "I", "V"]
-
-    func klass(_ c: Cand) -> String {
-        let to = c.m.last!, fr = c.m.first!
-        if to == "P" { return "proline" }
-        if fr == "G" { return "glycine removed" }
-        if (fr == "A" || fr == "S") && big.contains(to) { return "cavity filling" }
-        return "other"
-    }
-    var shown: [Cand] {
-        filter == "all" ? RH.cands : RH.cands.filter { klass($0) == filter }
-    }
-
+struct ResultsTab: View {
     var body: some View {
-        NavigationStack {
+        ZStack {
+            Color.bg.ignoresSafeArea()
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Candidate shortlist")
-                        .font(.system(size: 22, weight: .semibold, design: .serif))
-                        .foregroundStyle(.white)
-                    Text("Top 60 by predicted stabilisation, after excluding the catalytic core, the specificity loop (739–770) and any substitution to cysteine.")
-                        .font(.system(size: 13.5)).foregroundStyle(Color.muted)
+                VStack(alignment: .leading, spacing: 11) {
+                    Title(t: "Results", sub: "Four predictions, written down before scoring")
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 7) {
-                            ForEach(["all", "proline", "glycine removed", "cavity filling"], id: \.self) { f in
-                                Button { filter = f } label: {
-                                    Text(f == "all" ? "All" : f)
-                                        .font(.system(size: 11.5, weight: .medium))
-                                        .foregroundStyle(filter == f ? .black : Color.muted)
-                                        .padding(.horizontal, 10).padding(.vertical, 6)
-                                        .background(filter == f ? Color.ember : Color.surface)
-                                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                                }.buttonStyle(.plain)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8),
+                                        GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        Stat(k: "Structure model", v: "\(RH.topDecile)/5",
+                             n: "stabilisers in top decile of \(RH.nMut.formatted())", c: .lime)
+                        Stat(k: "Sequence model", v: RH.tspCombined,
+                             n: "stability mutations above wild type", c: .lime)
+                        Stat(k: "Both agree", v: RH.tspAgree,
+                             n: "two methods sharing no training data", c: .cyan)
+                        Stat(k: "Activity axis", v: "0.23",
+                             n: "signal-to-noise — it fails", c: .rose)
+                    }
+
+                    Panel(accent: .lime) {
+                        HStack { Text("Stability · validated twice").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                                 Spacer(); Chip(t: "Pass", c: .lime) }
+                        Text("Two independent methods. ProteinMPNN-ddG reads 3D structure; TemStaPro reads sequence through a language model. They share nothing.")
+                            .font(.system(size: 12.5)).foregroundStyle(Color.dim)
+                        Divider().overlay(Color.rule)
+                        HStack(spacing: 0) {
+                            Text("mutation").frame(width: 66, alignment: .leading)
+                            Text("ΔΔG").frame(width: 46, alignment: .trailing)
+                            Text("pct").frame(width: 42, alignment: .trailing)
+                            Spacer()
+                            Text("seq").frame(width: 38, alignment: .trailing)
+                        }.font(.system(size: 9, weight: .semibold)).foregroundStyle(Color.dim)
+                        ForEach(RH.stab) { m in
+                            HStack(spacing: 0) {
+                                Text(m.m).font(.system(size: 12.5, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(.white).frame(width: 66, alignment: .leading)
+                                Text(String(format: "%+.2f", m.ddg))
+                                    .font(.system(size: 11.5, design: .monospaced))
+                                    .foregroundStyle(m.ddg > 0 ? Color.cyan : Color.dim)
+                                    .frame(width: 46, alignment: .trailing)
+                                Text(String(format: "%.0f", m.pct))
+                                    .font(.system(size: 11.5, design: .monospaced))
+                                    .foregroundStyle(m.pct >= 90 ? Color.lime : Color.dim)
+                                    .frame(width: 42, alignment: .trailing)
+                                Spacer()
+                                Image(systemName: m.tspUp ? "arrow.up" : "arrow.down")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(m.tspUp ? Color.lime : Color.rose)
+                                    .frame(width: 38, alignment: .trailing)
+                            }.padding(.vertical, 1.5)
+                        }
+                        Divider().overlay(Color.rule)
+                        Text("Binomial p = \(String(format: "%.4f", RH.binomP)) on structure, \(String(format: "%.4f", RH.tspCombinedP)) on sequence.")
+                            .font(.system(size: 11.5)).foregroundStyle(.white)
+                    }
+
+                    Panel(accent: .violet) {
+                        Text("The shared failure").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                        Text("N433T is the one stabiliser both methods miss — bottom 5% on structure, below wild type on sequence. Its published effect is on the CTD–NTD interface, a contact between two domains. Neither a single-chain folding model nor a sequence model can see that. Two unrelated methods, one reason.")
+                            .font(.system(size: 12.5)).foregroundStyle(Color.dim)
+                    }
+
+                    Panel(accent: .cyan) {
+                        Text("Specificity").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                        Text("Ten published dsRNA-reducing mutations as a negative control — equally real, equally published, not stability mutations. Structure model leaves them at the \(String(format: "%.0f", RH.medCtrl))th percentile against \(String(format: "%.0f", RH.medStab))th for stabilisers. Sequence model puts \(RH.tspControls) above wild type, exactly chance.")
+                            .font(.system(size: 12.5)).foregroundStyle(Color.dim)
+                        Text("Caveat: Mann–Whitney on 5 vs 10 gives p = \(String(format: "%.3f", RH.mwP)). The direction is right; five points cannot make it significant.")
+                            .font(.system(size: 11)).foregroundStyle(Color.amber)
+                    }
+
+                    Panel(accent: .rose) {
+                        HStack { Text("Activity · falsified").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                                 Spacer(); Chip(t: "Fails", c: .rose) }
+                        Text("CatPred on wild type plus eight variants, 2,265 s of compute.")
+                            .font(.system(size: 12.5)).foregroundStyle(Color.dim)
+                        ForEach(RH.kin.prefix(6)) { k in
+                            HStack {
+                                Text(k.name).font(.system(size: 11.5, design: .monospaced))
+                                    .foregroundStyle(.white).frame(width: 74, alignment: .leading)
+                                Text(String(format: "%+.3f", k.d)).font(.system(size: 11, design: .monospaced))
+                                    .foregroundStyle(Color.cyan).frame(width: 52, alignment: .trailing)
+                                Text(String(format: "±%.2f", k.sd)).font(.system(size: 11, design: .monospaced))
+                                    .foregroundStyle(Color.rose).frame(width: 46, alignment: .trailing)
+                                Spacer()
+                                Text(k.note).font(.system(size: 9.5)).foregroundStyle(Color.dim).lineLimit(1)
                             }
                         }
+                        Divider().overlay(Color.rule)
+                        Text("Whole spread across nine sequences: \(String(format: "%.3f", RH.snSpread)). Mean error bar on one prediction: \(String(format: "%.3f", RH.snSD)). Every difference is 4.4× smaller than the noise reading it.")
+                            .font(.system(size: 12)).foregroundStyle(.white)
                     }
+
+                    Panel(accent: .lime) {
+                        Text("Where that leaves us").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                        Text("The Pareto idea needs two axes. We validated one and falsified the other, on the same target, in one night, against predictions written down first. So our shortlist is honestly a stability shortlist, not a Pareto front. Next move is 16 thermal-shift assays — cheaper than the compute we just spent.")
+                            .font(.system(size: 12.5)).foregroundStyle(Color.dim)
+                    }
+
+                    Panel(accent: .rule) {
+                        Text("Not done").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                        Text("No wet lab. Every number is a prediction. One run at 20 repeats failed, so the structure scan is single-repeat and noisier than an average.")
+                            .font(.system(size: 11.5)).foregroundStyle(Color.dim)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 20)
+            }
+        }
+    }
+}
+
+// MARK: - 3 · Figures
+
+struct FiguresTab: View {
+    var body: some View {
+        ZStack {
+            Color.bg.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 13) {
+                    Title(t: "Figures", sub: "Three charts, one argument")
+
+                    FigBlock(title: "Two methods agree",
+                             cap: "Each point is a mutation. Right = structure model likes it, up = sequence model likes it. Both-positive quadrant is where our shortlist lives.") {
+                        CrossPlot().frame(height: 250)
+                    }
+
+                    FigBlock(title: "Where the published mutations land",
+                             cap: "Percentile among all \(RH.nMut.formatted()) scored mutations. Stabilisers cluster high; the dsRNA controls sit mid-range, which is what a specific model should do.") {
+                        Strip().frame(height: 170)
+                    }
+
+                    FigBlock(title: "The activity axis cannot resolve",
+                             cap: "Predicted k_cat against wild type, with each prediction's own error bar. The bars swamp every difference.") {
+                        KinPlot().frame(height: 220)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 20)
+            }
+        }
+    }
+}
+
+struct FigBlock<C: View>: View {
+    let title: String, cap: String
+    @ViewBuilder var content: C
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+            content
+                .padding(9).background(Color.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 11))
+            Text(cap).font(.system(size: 11)).foregroundStyle(Color.dim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct CrossPlot: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let L: CGFloat = 34, R = size.width - 10, T: CGFloat = 10, B = size.height - 24
+            let xs = RH.cands.map(\.ddg) + RH.stab.map(\.ddg) + RH.ctrl.map(\.ddg)
+            let xlo = min(xs.min() ?? -7, -7), xhi = max(xs.max() ?? 7.5, 7.5)
+            let tv = RH.cands.map(\.tsp).filter { $0 > 0 } + RH.stab.map(\.tsp) + RH.ctrl.map(\.tsp)
+            let ylo = (tv.min() ?? 0.035) - 0.002, yhi = (tv.max() ?? 0.046) + 0.002
+            func X(_ v: Double) -> CGFloat { L + (R - L) * CGFloat((v - xlo) / (xhi - xlo)) }
+            func Y(_ v: Double) -> CGFloat { B - (B - T) * CGFloat((v - ylo) / (yhi - ylo)) }
+
+            // quadrant lines at wild type / zero
+            let x0 = X(0), y0 = Y(RH.wtTSP)
+            for (p1, p2) in [(CGPoint(x: x0, y: T), CGPoint(x: x0, y: B)),
+                             (CGPoint(x: L, y: y0), CGPoint(x: R, y: y0))] {
+                var pth = Path(); pth.move(to: p1); pth.addLine(to: p2)
+                ctx.stroke(pth, with: .color(Color.rule), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
+            ctx.fill(Path(CGRect(x: x0, y: T, width: R - x0, height: y0 - T)),
+                     with: .color(Color.lime.opacity(0.07)))
+
+            for c in RH.cands where c.tsp > 0 {
+                let r: CGFloat = c.both ? 4.2 : 3.0
+                ctx.fill(Path(ellipseIn: CGRect(x: X(c.ddg) - r, y: Y(c.tsp) - r, width: r*2, height: r*2)),
+                         with: .color(c.both ? Color.cyan : Color.dim.opacity(0.5)))
+            }
+            for m in RH.ctrl {
+                let r: CGFloat = 3.6
+                ctx.fill(Path(ellipseIn: CGRect(x: X(m.ddg) - r, y: Y(m.tsp) - r, width: r*2, height: r*2)),
+                         with: .color(Color.violet.opacity(0.85)))
+            }
+            for m in RH.stab {
+                let r: CGFloat = 5.2
+                let rect = CGRect(x: X(m.ddg) - r, y: Y(m.tsp) - r, width: r*2, height: r*2)
+                ctx.fill(Path(ellipseIn: rect), with: .color(Color.amber))
+                ctx.draw(Text(m.m).font(.system(size: 8, weight: .semibold)).foregroundStyle(Color.amber),
+                         at: CGPoint(x: X(m.ddg), y: Y(m.tsp) - 12))
+            }
+            var ax = Path()
+            ax.move(to: CGPoint(x: L, y: B)); ax.addLine(to: CGPoint(x: R, y: B))
+            ax.move(to: CGPoint(x: L, y: T)); ax.addLine(to: CGPoint(x: L, y: B))
+            ctx.stroke(ax, with: .color(Color.rule), lineWidth: 1)
+            ctx.draw(Text("structure ΔΔG →").font(.system(size: 9)).foregroundStyle(Color.dim),
+                     at: CGPoint(x: (L + R) / 2, y: B + 12))
+            ctx.draw(Text("sequence").font(.system(size: 9)).foregroundStyle(Color.dim),
+                     at: CGPoint(x: L + 16, y: T + 5))
+            ctx.draw(Text("both agree").font(.system(size: 8.5, weight: .semibold)).foregroundStyle(Color.lime),
+                     at: CGPoint(x: R - 32, y: T + 8))
+        }
+    }
+}
+
+struct Strip: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let L: CGFloat = 12, R = size.width - 12
+            let ay = size.height - 20
+            var axis = Path(); axis.move(to: CGPoint(x: L, y: ay)); axis.addLine(to: CGPoint(x: R, y: ay))
+            ctx.stroke(axis, with: .color(Color.rule), lineWidth: 1)
+            for p in stride(from: 0, through: 100, by: 25) {
+                let x = L + (R - L) * CGFloat(p) / 100
+                ctx.draw(Text("\(p)").font(.system(size: 8.5)).foregroundStyle(Color.dim),
+                         at: CGPoint(x: x, y: ay + 9))
+            }
+            let rows: [([Mut], Color, String, CGFloat)] = [
+                (RH.stab, .amber,  "stabilisers",    0.26),
+                (RH.comp, .lime,   "compensatory",   0.50),
+                (RH.ctrl, .violet, "dsRNA controls", 0.74),
+            ]
+            for (set, c, label, fy) in rows {
+                let y = size.height * fy
+                ctx.draw(Text(label).font(.system(size: 9)).foregroundStyle(Color.dim),
+                         at: CGPoint(x: L + 36, y: y - 13))
+                var lane = Path(); lane.move(to: CGPoint(x: L, y: y)); lane.addLine(to: CGPoint(x: R, y: y))
+                ctx.stroke(lane, with: .color(Color.rule.opacity(0.5)), lineWidth: 0.8)
+                for m in set {
+                    let x = L + (R - L) * CGFloat(m.pct) / 100
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - 4.5, y: y - 4.5, width: 9, height: 9)),
+                             with: .color(c))
+                }
+            }
+        }
+    }
+}
+
+struct KinPlot: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let L: CGFloat = 76, R = size.width - 14, T: CGFloat = 8, B = size.height - 18
+            let lim = 1.35
+            func X(_ v: Double) -> CGFloat { L + (R - L) * CGFloat((v + lim) / (2 * lim)) }
+            let x0 = X(0)
+            var zero = Path(); zero.move(to: CGPoint(x: x0, y: T)); zero.addLine(to: CGPoint(x: x0, y: B))
+            ctx.stroke(zero, with: .color(Color.rule), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            let n = RH.kin.count
+            for (i, k) in RH.kin.enumerated() {
+                let y = T + (B - T) * (CGFloat(i) + 0.5) / CGFloat(n)
+                var bar = Path()
+                bar.move(to: CGPoint(x: X(k.d - k.sd), y: y))
+                bar.addLine(to: CGPoint(x: X(k.d + k.sd), y: y))
+                ctx.stroke(bar, with: .color(Color.rose.opacity(0.45)), lineWidth: 5)
+                ctx.fill(Path(ellipseIn: CGRect(x: X(k.d) - 3.5, y: y - 3.5, width: 7, height: 7)),
+                         with: .color(Color.cyan))
+                ctx.draw(Text(k.name).font(.system(size: 9, design: .monospaced)).foregroundStyle(Color.dim),
+                         at: CGPoint(x: L - 40, y: y))
+            }
+            ctx.draw(Text("k_cat vs wild type  (log₁₀)  ±1 SD").font(.system(size: 9)).foregroundStyle(Color.dim),
+                     at: CGPoint(x: (L + R) / 2, y: B + 9))
+        }
+    }
+}
+
+// MARK: - 4 · Hits
+
+struct CandidatesTab: View {
+    @State private var onlyBoth = true
+    var shown: [Cand] { onlyBoth ? RH.cands.filter(\.both) : RH.cands }
+
+    var body: some View {
+        ZStack {
+            Color.bg.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Title(t: "Hits", sub: "\(RH.cands.filter(\.both).count) backed by both methods")
+
+                    Toggle3D(on: $onlyBoth, label: onlyBoth ? "Both methods only" : "Showing all 60", c: .cyan)
 
                     VStack(spacing: 0) {
                         ForEach(Array(shown.enumerated()), id: \.element.id) { i, c in
-                            HStack(spacing: 9) {
-                                Text("\(i + 1)").font(.system(size: 11, design: .monospaced))
-                                    .foregroundStyle(Color.muted).frame(width: 22, alignment: .trailing)
-                                Text(c.m).font(.system(size: 13.5, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(.white).frame(width: 64, alignment: .leading)
+                            HStack(spacing: 8) {
+                                Text("\(i + 1)").font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(Color.dim).frame(width: 20, alignment: .trailing)
+                                Text(c.m).font(.system(size: 13, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(.white).frame(width: 62, alignment: .leading)
                                 Text(String(format: "%+.2f", c.ddg))
-                                    .font(.system(size: 12.5, design: .monospaced))
-                                    .foregroundStyle(Color.ember).frame(width: 50, alignment: .trailing)
+                                    .font(.system(size: 11.5, design: .monospaced))
+                                    .foregroundStyle(Color.cyan).frame(width: 46, alignment: .trailing)
                                 GeometryReader { g in
                                     ZStack(alignment: .leading) {
-                                        Capsule().fill(Color.rule).frame(height: 5)
-                                        Capsule().fill(Color.ember)
-                                            .frame(width: g.size.width * CGFloat(c.ddg / 7.2), height: 5)
+                                        Capsule().fill(Color.rule).frame(height: 4)
+                                        Capsule().fill(Color.cyan)
+                                            .frame(width: max(2, g.size.width * CGFloat(c.ddg / 7.2)), height: 4)
                                     }.frame(height: g.size.height, alignment: .center)
-                                }.frame(height: 14)
-                                Text(c.dom).font(.system(size: 10.5)).foregroundStyle(Color.muted)
-                                    .frame(width: 72, alignment: .leading).lineLimit(1)
+                                }.frame(height: 12)
+                                Text(c.dom).font(.system(size: 9.5)).foregroundStyle(Color.dim)
+                                    .frame(width: 56, alignment: .leading).lineLimit(1)
+                                if c.both {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.system(size: 11)).foregroundStyle(Color.lime)
+                                }
                             }
-                            .padding(.vertical, 7).padding(.horizontal, 11)
-                            .background(i % 2 == 0 ? Color.surface : Color.surface.opacity(0.55))
+                            .padding(.vertical, 6).padding(.horizontal, 10)
+                            .background(i % 2 == 0 ? Color.surface : Color.surface.opacity(0.5))
                         }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 9))
+                    }.clipShape(RoundedRectangle(cornerRadius: 11))
 
-                    Text("Classes are assigned from the substitution itself: prolines rigidify the backbone, glycine removals cut flexibility, small→large hydrophobic swaps fill cavities. All three are standard thermostabilisation strategies, which is mild evidence the model is doing something sensible rather than memorising.")
-                        .font(.system(size: 12)).foregroundStyle(Color.muted)
+                    Text("Excludes the catalytic core, the specificity loop (739–770) and any substitution to cysteine. Green tick = positive on both the structure and the sequence model.")
+                        .font(.system(size: 11)).foregroundStyle(Color.dim)
                 }
-                .padding(16)
+                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 20)
             }
-            .background(Color.paper)
-            .navigationBarHidden(true)
         }
     }
 }

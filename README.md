@@ -189,3 +189,43 @@ xcrun simctl install booted RunningHot.app && xcrun simctl launch booted edu.duk
 
 `viewer.html` is the same content as a single self-contained web page, which is what the judges get a
 link to.
+
+---
+
+## Independent confirmation: a second method agrees
+
+One model can be lucky. So the whole benchmark was run again through a method sharing nothing with the
+first: **TemStaPro**, a protein language model reading sequence, where ProteinMPNN-ddG reads 3D structure.
+Different inputs, different training data, different failure modes. Run on a second Vecura account in
+parallel, since the platform allows one job at a time.
+
+| Group | Above wild type | p | Reading |
+|---|---|---|---|
+| Published thermostable variants | 4/4 | 0.0625 | all four, in order |
+| Published single stabilisers | 4/5 | 0.1875 | same miss as the structure model |
+| **Combined stability mutations** | **8/9** | **0.0195** | **significant** |
+| dsRNA controls | 5/10 | 0.623 | exactly chance, as it should be |
+| Our candidates | 15/20 | — | 15 backed by both methods |
+
+Note TemStaPro's *binary classifier* is useless here — it calls all 42 sequences `<40 °C`, wild type and
+published thermostable variants alike. The signal is in the raw scores, and we say so rather than quoting
+a threshold the model never crosses.
+
+### The shared failure
+
+`N433T` is the one published stabiliser **both** methods miss — bottom 5% on structure, below wild type on
+sequence. Its published mechanism is the **CTD–NTD interface**, a contact between two domains.
+
+A single-chain folding model cannot see a quaternary contact. Neither can a sequence model. Two unrelated
+methods fail for one shared, explainable reason. That is a named structural blind spot, not a vague caveat.
+
+## Summary of all four predictions
+
+| | Prediction | Verdict |
+|---|---|---|
+| **P1** | Published stabilisers in the top decile of 16,378 | **Pass** — 3/5, p = 0.0086; confirmed independently at 8/9, p = 0.0195 |
+| **P2** | Activity axis flags `Q744R`/`H772R` as activity-preserving | **Fail** — differ from wild type by −0.003 and 0.000 against an SD of 1.13 |
+| **P3** | Rank V7abcd above the lower-activity variant | **Fail** — order is wrong, and the gap is within noise |
+| **P4** | Reproduce the stability–activity anticorrelation | **Inconclusive** — only two variants carry published activity numbers |
+
+One axis validated twice. One axis falsified with a number. That is the result.

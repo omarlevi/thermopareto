@@ -7,32 +7,69 @@
   <span><b>Pitch</b> Fri 4 Dec, 14:30–16:00</span>
   <span><b>Length</b> 3 minutes + Q&amp;A</span>
   <span><b>Speakers</b> Omar · Afrah</span>
-  <span><b>Living document</b> — add to section 7</span>
+  <span><b>Status</b> all results final</span>
 </div>
 
-<p class="lede">Working notes for the pitch. Sections 1–7 are the prepared material. Section 8 onwards is
-blank space for ideas that pop into your head — write them straight in, we will fold them into the script.</p>
+<p class="lede">The story changed overnight, and for the better. We set out to search a two-axis Pareto
+front. We validated one axis twice over with independent methods, and <b>falsified the other with a
+number</b>. That is a stronger talk than the one we planned, and it is the one almost nobody else in the
+room will be able to give.</p>
 
-<h2>1 · The three minutes</h2>
+<h2>1 · The one-sentence version</h2>
+<div class="box hot">
+<p style="font-size:11pt"><i>"We tried to build a two-axis method for engineering an enzyme. We proved one
+axis works — twice, with methods that share nothing — and we proved the other one doesn't, with a
+signal-to-noise ratio of 0.23. So we are telling you honestly that our shortlist is half of what we set
+out to make."</i></p>
+</div>
+
+<h2>2 · The three minutes</h2>
 <table>
 <tr><th>#</th><th>Beat</th><th>Time</th><th>What to say</th></tr>
-<tr><td>1</td><td>The hook</td><td>20s</td><td>Every mRNA drug is made by one enzyme. Up to half of what it produces is the wrong thing, and it falls apart at 42&nbsp;°C. Fixing the second problem fixes the first, because running the reaction hot suppresses the by-product.</td></tr>
-<tr><td>2</td><td>The wall</td><td>30s</td><td>People have been stabilising this enzyme for a decade. Across 54 mutants, stability and activity anticorrelate at r&nbsp;=&nbsp;−0.6. The best published variant bought 15&nbsp;°C and lost 41% of its activity.</td></tr>
-<tr><td>3</td><td>The gap</td><td>20s</td><td>But two mutations are compensatory — they give activity back. The trade-off is a tendency, not a law, and nobody has searched for the exceptions on purpose.</td></tr>
-<tr><td>4</td><td>The method</td><td>40s</td><td>The funnel. Say the token budget out loud — resource-awareness reads as competence.</td></tr>
-<tr><td>5</td><td><b>The test</b></td><td>50s</td><td><b>Centrepiece.</b> "We wrote down four predictions before we ran anything." Then the results, including failures. Land on P3: two published variants, known activity costs, did we rank them correctly?</td></tr>
-<tr><td>6</td><td>The output</td><td>20s</td><td>The figure. The Pareto front. The shortlist.</td></tr>
-<tr><td>7</td><td>Next step</td><td>20s</td><td>Named plasmid, thermal-shift assay, IVT at 50&nbsp;°C with a dsRNA immunoblot. An experiment someone could start on Monday.</td></tr>
+<tr><td>1</td><td>Hook</td><td>20s</td><td>Every mRNA drug is made by one enzyme. Up to half of what it makes is the wrong thing, and it falls apart at 42&nbsp;°C. Fixing the second problem fixes the first, because running the reaction hot suppresses the by-product.</td></tr>
+<tr><td>2</td><td>The wall</td><td>25s</td><td>People have been stabilising this enzyme for a decade. Across 54 published mutants, stability and activity anticorrelate at r&nbsp;=&nbsp;&minus;0.6. The best computational variant bought 15&nbsp;°C and lost 41% of its activity. But two mutations are <i>compensatory</i> — so the trade-off is a tendency, not a law.</td></tr>
+<tr><td>3</td><td>The plan</td><td>25s</td><td>Search both axes at once. Vecura is the only place with a stability predictor and an enzyme-kinetics predictor side by side. We scored <b>all 16,378 point mutations</b> in 31.5 seconds for 4,167 tokens.</td></tr>
+<tr><td>4</td><td><b>The test</b></td><td>50s</td><td><b>Centrepiece.</b> "We wrote four predictions down before we ran anything." Stability axis: 3/5 published stabilisers in the top decile, p&nbsp;=&nbsp;0.0086. Then the independent check — a sequence-based model Afrah ran on her own account: 8 of 9 real stability mutations above wild type, p&nbsp;=&nbsp;0.0195. <b>Two methods that share no training data, no inputs and no assumptions.</b></td></tr>
+<tr><td>5</td><td><b>The failure</b></td><td>35s</td><td><b>Lead into this, don't hide it.</b> The activity axis fails. Whole spread across nine sequences: 0.241 log units. Mean error bar on one prediction: 1.061. <b>Every difference is 4.4&times; smaller than the noise reading it.</b> And the model says so itself — its epistemic uncertainty dominates, which means our target is outside its training set.</td></tr>
+<tr><td>6</td><td>The honest claim</td><td>20s</td><td>So our shortlist is a <i>stability</i> shortlist, not a Pareto front. 15 candidates backed by both methods. Calling it a Pareto front would need an activity number we have just shown we don't have.</td></tr>
+<tr><td>7</td><td>Next step</td><td>15s</td><td>16 thermal-shift assays. Cheaper than the compute we already spent.</td></tr>
 </table>
 
+<h2>3 · The three numbers to memorise</h2>
+<table>
+<tr><th>Number</th><th>What it is</th><th>Why it matters</th></tr>
+<tr><td><b>p = 0.0086</b></td><td>Structure model: 3/5 published stabilisers in the top decile of 16,378</td><td>Chance would give 0.5 of 5. This is the validation.</td></tr>
+<tr><td><b>p = 0.0195</b></td><td>Sequence model: 8/9 real stability mutations above wild type</td><td>A second, independent confirmation. This is the part that makes it solid.</td></tr>
+<tr><td><b>0.23</b></td><td>Signal-to-noise on the activity axis</td><td>The falsification. Say it as "4.4&times; smaller than the error bar."</td></tr>
+</table>
+
+<h2>4 · The two moments that win it</h2>
+
+<h3>Moment one — the specificity control</h3>
+<p>Anyone can show a model ranking known answers highly. The question a real scientist asks is: <i>does it
+just like mutations people bothered to publish?</i></p>
+<p>So we added a negative control: ten published mutations that reduce double-stranded RNA by-product.
+Equally real, equally published, <b>not stability mutations</b>. A specific model should leave them at chance.</p>
+<ul class="tight">
+<li>Structure model: stabilisers at the <b>95th</b> percentile, dsRNA controls at the <b>52nd</b>.</li>
+<li>Sequence model: stabilisers <b>4/5</b> above wild type, controls <b>5/10</b> — exactly chance.</li>
+</ul>
+<p><b>Say the caveat yourself:</b> Mann–Whitney on 5 versus 10 gives p&nbsp;=&nbsp;0.178. The direction is
+right and the effect is large, but five points cannot make it significant. Volunteering that before a
+judge finds it is worth more than the result.</p>
+
+<h3>Moment two — the shared failure</h3>
 <div class="box hot">
-<h4>Two lines worth more than any result</h4>
-<p><b>What we did not do:</b> no wet-lab validation. These are predictions, not measurements.</p>
-<p><b>What would change our mind:</b> name the experiment that would prove us wrong.</p>
-<p class="small">Judges reward this far more than confidence. Both faculty judges especially.</p>
+<p><span class="m">N433T</span> is the one published stabiliser <b>both</b> methods miss. Bottom 5% on the
+structure model, below wild type on the sequence model.</p>
+<p>Its published mechanism is the <b>CTD–NTD interface</b> — a contact between two domains of the protein.
+A single-chain folding model cannot see a quaternary contact. Neither can a sequence model.
+<b>Two unrelated methods fail for one shared, explainable reason.</b></p>
+<p>This is the best thirty seconds in the talk. It shows the models are not magic, that we know where their
+blind spot is, and that we can name it mechanistically.</p>
 </div>
 
-<h2>2 · Best Use of Vecura — say this almost verbatim</h2>
+<h2>5 · Best Use of Vecura — say this almost verbatim</h2>
 <div class="box">
 <p style="font-size:10.6pt"><i>"The decisive fact: Vecura has <b>both a stability predictor and an enzyme-kinetics
 predictor in the same place</b>. Almost no public platform does. That is what makes this project possible
@@ -40,153 +77,148 @@ tonight and nowhere else, and it is the honest answer to Best Use of Vecura."</i
 </div>
 
 <h3>Why the project is impossible without the platform</h3>
-<p>Make this concrete, not a compliment. The argument has four steps:</p>
 <ol>
-<li><b>The question requires two axes at once.</b> Stability alone is a solved, published problem. The open
-question is stability <i>without</i> losing activity. Answering it needs a stability predictor and a kinetics
-predictor applied to the same variants, in the same units, on the same day.</li>
-<li><b>Those tools normally live in different places.</b> ProteinMPNN-ddG, TemStaPro, CatPred and DLKcat are
-four separate research codebases from four different groups. Assembling them yourself means four
-environments, four sets of weights, GPU provisioning, and days of plumbing before the first number.</li>
-<li><b>Scale.</b> ProteinMPNN-ddG returned ΔΔG for all 16,378 point mutations of an 883-residue enzyme in a
-single job for about 4,167 tokens. Saturation mutagenesis of this protein is simply not a thing a
-two-person team does in one night on a laptop.</li>
-<li><b>Therefore:</b> the platform did not make our project faster. It made it <i>possible</i>. We would have
-spent the whole hackathon on installation.</li>
+<li><b>The question needs two axes at once.</b> Stability alone is already published. The open question is
+stability <i>without</i> losing activity — which needs both predictors on the same variants, in the same
+units, on the same night.</li>
+<li><b>Those tools live in four different codebases.</b> ProteinMPNN-ddG, TemStaPro, CatPred and DLKcat
+come from four separate groups. Assembling them yourself is four environments, four sets of weights, GPU
+provisioning, and days of plumbing before the first number.</li>
+<li><b>Scale.</b> All 16,378 point mutations of an 883-residue enzyme in one job, 31.5 seconds, 4,167
+tokens. Saturation mutagenesis is not something two people do in a night on a laptop.</li>
+<li><b>And it let us find the negative result.</b> We could only show the activity axis fails <i>because</i>
+running the kinetics model was four clicks instead of a week. The platform is what made falsification
+cheap enough to bother with.</li>
 </ol>
-<p class="small">Honest caveat to keep in: we did not verify the tools against our own independent
-implementations. We verified them against <i>published experimental ground truth</i>, which is stronger.</p>
+<p class="small">Honest caveat worth keeping in: one run at 20 repeats failed to finish, so our structure
+scan is single-repeat and noisier than an averaged one. We say that on the slide.</p>
 
-<h2>3 · Connecting to the judges</h2>
-<p>Do not name-drop or flatter. Use their language, and let them recognise their own world in the problem.
-If a judge turns out not to be on the panel, the framing still stands on its own.</p>
+<h2>6 · Connecting to the judges</h2>
+<p>Use their language; don't name-drop. If someone isn't on the panel the framing still stands.</p>
 <table>
 <tr><th>Judge</th><th>Their world</th><th>The sentence that lands</th></tr>
 <tr><td><b>Dr. Linfeng Huang</b><br><span class="small">Assoc. Prof. Biology; Wang-Cai Biochemistry Lab; invented pro-siRNA (p19 + bacterial RNase III); DKU iGEM 2025 advisor</span></td>
 <td>Cheap, scalable enzymatic RNA production. Double-stranded RNA biology. RNA precision medicine.</td>
 <td>"dsRNA by-product is the impurity that forces an extra HPLC step and drives the innate immune response. Running the polymerase hot suppresses it — so the enzyme's thermostability is really an RNA-purity problem."</td></tr>
-<tr><td><b>Dr. Eun Yu Kim</b><br><span class="small">Asst. Prof. Biology; CReAtE Lab; genome-editing tools, prime editing, microalgal bioproduction; stress-tolerant strains</span></td>
-<td>Protein and genome engineering tools. Engineering biology to survive stress. Bioproduction.</td>
-<td>"This is a tool, not a drug. The pipeline is target-agnostic — point it at any enzyme where you need stability under stress without losing turnover."</td></tr>
+<tr><td><b>Dr. Eun Yu Kim</b><br><span class="small">Asst. Prof. Biology; CReAtE Lab; genome-editing tools, prime editing, microalgal bioproduction</span></td>
+<td>Protein and genome engineering tools. Engineering biology to survive stress.</td>
+<td>"This is a tool, not a drug. The pipeline is target-agnostic — point it at any enzyme where you need stability under stress. And we've mapped where it stops working."</td></tr>
 <tr><td><b>Shaban Muhammad</b><br><span class="small">iGEM 2025 team leader, DopaMine — yeast engineered for L-DOPA; silver medal, Paris</span></td>
-<td>Has personally built and defended an enzyme-production project. Knows rigour from hand-waving.</td>
-<td>"We held out the published mutations and tested ourselves against them before predicting anything new."</td></tr>
+<td>Has built and defended an enzyme-production project. Knows rigour from hand-waving.</td>
+<td>"We held out the published mutations and tested ourselves against them before predicting anything new — then ran a second, independent method to check the first."</td></tr>
 </table>
 <div class="box warn">
-<h4>Confirm the panel at the opening ceremony</h4>
-<p>The judging panel is not published anywhere — these three are an inference from who organises and
-advises DKU iGEM. Find out who is actually judging on Thursday night and adjust which sentence you lead with.</p>
+<h4>Confirm the panel on Thursday night</h4>
+<p>The judging panel is not published anywhere. These three are an inference from who organises and
+advises DKU iGEM. Find out who is actually judging and adjust which sentence you lead with.</p>
 </div>
 
-<h2>4 · Who learns what</h2>
-<p>Sit down together before rehearsing. Each of you must be able to answer questions in your half without
-looking at the other.</p>
+<h2>7 · Who learns what</h2>
+<p>Sit down together before rehearsing. Each of you must answer questions in your half without looking at
+the other.</p>
 <div class="two">
 <div>
 <h4>Afrah — the biology</h4>
 <ul>
-<li>What T7 RNA polymerase <i>is</i>: single-subunit, 883 aa, 98 kDa; why phage polymerases are used for IVT</li>
-<li>In vitro transcription: promoter, template, NTPs, what the reaction actually produces</li>
-<li><b>Why dsRNA forms</b>: antisense by-products, 3′-end extension, self-templated extension; why TLR/PKR respond to it</li>
+<li>What T7 RNA polymerase is: single-subunit, 883 aa, 98 kDa; why phage polymerases are used for IVT</li>
+<li>In vitro transcription: promoter, template, NTPs, what the reaction produces</li>
+<li><b>Why dsRNA forms</b>: antisense by-products, 3′-end extension, self-templated extension; why TLR and PKR respond to it</li>
 <li>Protein folding and thermostability: T<sub>m</sub> vs T<sub>50</sub>, ΔΔG of folding, what "denatures at 42&nbsp;°C" means physically</li>
-<li>The mutations: where <span class="m">S430P</span> and <span class="m">N433T</span> sit (NTD–CTD interface), why proline substitutions rigidify a backbone, why <span class="m">Q744R</span> is compensatory</li>
-<li>Domain map: thumb, palm, fingers, specificity loop — and why we excluded the specificity loop and active site</li>
-<li>k<sub>cat</sub>, K<sub>m</sub>, catalytic efficiency — what they mean and why losing 41% of k<sub>cat</sub> matters commercially</li>
-<li>The wet-lab next step: plasmid, expression, thermal-shift assay, IVT at 50&nbsp;°C, dsRNA immunoblot (J2 antibody)</li>
+<li><b>The CTD–NTD interface</b> and why <span class="m">N433T</span> acting there is invisible to both our models — this is your moment, own it</li>
+<li>Why proline substitutions rigidify a backbone; why removing glycines reduces flexibility; what an under-packed cavity is</li>
+<li><span class="m">A535</span> sitting two residues from catalytic <span class="m">D537</span>, and why that is the trade-off in one position</li>
+<li>k<sub>cat</sub>, K<sub>m</sub>, catalytic efficiency, and why losing 41% of k<sub>cat</sub> matters commercially</li>
+<li><b>TemStaPro</b>, since you ran it: ProtTrans embeddings, trained on organism growth temperature as a proxy label, binary thresholds at 40–80&nbsp;°C</li>
+<li>Wet-lab next step: plasmid, BL21 expression, thermal-shift assay, IVT at 50&nbsp;°C, dsRNA immunoblot (J2 antibody)</li>
 </ul>
 </div>
 <div>
 <h4>Omar — the method and the machinery</h4>
 <ul>
 <li>What an inverse-folding model is, and how ProteinMPNN-ddG turns one into a ΔΔG estimator</li>
-<li>Why saturation mutagenesis is 862 × 19 = 16,378, and why that needs a funnel</li>
-<li>Protein language models: what TemStaPro's ProtTrans embeddings encode, and that its labels are organism growth temperature — a proxy, not a measurement</li>
-<li>CatPred vs DLKcat: different architectures, why we ran both, what agreement and disagreement each imply</li>
-<li><b>Pareto fronts</b>: what "non-dominated" means, why we never collapse two axes into one score</li>
-<li>The benchmark logic: held-out ground truth, pre-registered predictions, why this is falsifiable</li>
-<li>Correlation and what r&nbsp;=&nbsp;−0.6 does and does not say; why the Adaptyv competition's r&nbsp;=&nbsp;−0.25 is a warning about trusting in-silico scores</li>
-<li>Compute and budget: tokens per job, the 1-concurrent-job constraint, how we scheduled around it</li>
-<li>Structure selection: why 1QLN, what the 56–71 gap is, why numbering validation mattered</li>
+<li>Why saturation mutagenesis is 862 × 19 = 16,378</li>
+<li><b>Why two independent methods matter more than one good one</b> — different inputs, different training data, different failure modes</li>
+<li>Percentiles, binomial tests, Mann–Whitney, and why n&nbsp;=&nbsp;5 limits what we can claim</li>
+<li><b>Aleatoric vs epistemic uncertainty</b> — and why CatPred's epistemic term dominating means "outside training distribution", not "noisy experiment"</li>
+<li>Signal-to-noise: 0.241 spread against a 1.061 error bar, and why that kills the ranking</li>
+<li>Pareto fronts: what "non-dominated" means, and why we are <i>not</i> claiming one</li>
+<li>Pre-registration: why writing predictions first is what makes this falsifiable</li>
+<li>Compute and budget: tokens per job, the 1-concurrent-job limit, how we scheduled around it with two accounts</li>
+<li>Structure choice: 1QLN, the 56–71 disordered gap, and why we validated numbering against both the PDB and UniProt</li>
 </ul>
 </div>
 </div>
-<p class="small"><b>Overlap you both own:</b> the one-line pitch, the four predictions, the figure, and the
-honest-limitations lines. Either of you must be able to deliver those cold.</p>
+<p class="small"><b>Both of you own:</b> the one-sentence version, the three numbers, the shared-failure
+story, and the honest-limitations lines. Either of you must deliver those cold.</p>
 
-<h2>5 · The app — after the three minutes</h2>
+<h2>8 · Q&amp;A preparation</h2>
+<table>
+<tr><th>Likely question</th><th>Answer</th></tr>
+<tr><td><i>"Hasn't thermostable T7 already been done?"</i> <b>(expect this)</b></td><td>Yes — name T7T+, M5, V7abcd, M30. "They optimised stability. T7T+ lost 41% of its activity. We went after both axes, and we used their variants as our test set."</td></tr>
+<tr><td><i>"Your activity model failed. Isn't the project dead?"</i></td><td>"The opposite. We found out which half works before anyone spent money on it. A negative result with a number is worth more than a ranking nobody can check."</td></tr>
+<tr><td><i>"Why should I believe the stability numbers?"</i></td><td>Two independent methods, pre-registered tests, a negative control that stays at chance, and a shared failure we can explain mechanistically.</td></tr>
+<tr><td><i>"Isn't 3 out of 5 a bit weak?"</i></td><td>Out of 16,378 candidates, chance gives 0.5. And the two misses have mechanisms — one is a domain-interface effect neither model can see.</td></tr>
+<tr><td><i>"Did you validate in the lab?"</i></td><td>No. These are predictions. Here is the exact experiment that would test them, and here is what would prove us wrong.</td></tr>
+<tr><td><i>"What would you do with another week?"</i></td><td>Order the top three as gene fragments, express in BL21, thermal-shift assay, IVT at 37/45/50&nbsp;°C, dsRNA immunoblot against wild type and V7abcd as controls.</td></tr>
+<tr><td><i>"Is the pipeline specific to T7?"</i></td><td>No. Any enzyme with a structure. T7 is the test case because the answer key exists.</td></tr>
+<tr><td><i>"Why did you pick this enzyme?"</i></td><td>Because it has published ground truth. We wanted a target where we could be proved wrong.</td></tr>
+</table>
+
+<h2>9 · The app — after the three minutes</h2>
 <div class="box hot">
 <h4>Do not show it inside the timed pitch</h4>
-<p>The three minutes are for the argument. The app is for afterwards, when they ask to see more — and they
+<p>The three minutes are for the argument. Show the app afterwards, when they ask to see more — and they
 will. Showing it early costs you the test slide, which is the part that wins.</p>
 </div>
-<h3>The two sentences to say before you show it</h3>
+<p>The app is called <b>RPOL·BPT7</b> — the UniProt entry name for T7 RNA polymerase. If anyone asks, that
+is exactly what it is: the molecule's formal identifier.</p>
+<h3>The two sentences before you show it</h3>
 <ol>
 <li><i>"We finished the analysis with a couple of hours to spare, so we built a small app to look at the
-results."</i> &mdash; frames it as spare capacity, not as time taken from the science. That reads as competence.</li>
-<li><i>"This is a deliberately stripped-back version of the full results page &mdash; just the benchmark, the
-structure and the shortlist."</i> &mdash; say this <b>before</b> they look. If they never open the full link, they
-still know they are seeing a simplified view, and nothing looks thinner than it is.</li>
+results."</i> — frames it as spare capacity, not time taken from the science.</li>
+<li><i>"It's a deliberately stripped-back version of the full results page — just the molecule, the
+numbers and the shortlist."</i> — say this <b>before</b> they look, so nothing seems thinner than it is.</li>
 </ol>
-<h3>What to show, in order, in about 40 seconds</h3>
+<h3>What to show, about 40 seconds</h3>
 <ul class="tight">
-<li><b>Benchmark tab</b> &mdash; the four tiles. 3/5 recovery, p = 0.0086, and the 95.4 vs 51.6 specificity split.</li>
-<li><b>Structure tab</b> &mdash; rotate it with a finger. Point at <span class="m">A535</span> and say the one line
-about it sitting two residues from the catalytic aspartate D537. That single gesture makes the whole
-stability-versus-activity argument physical.</li>
-<li><b>Candidates tab</b> &mdash; tap a row, watch it light up on the structure. Stop there.</li>
+<li><b>Molecule tab</b> (it opens here) — it is already spinning. Drag it. Point at the pink pair: the two
+catalytic aspartates. Point at a cyan dot near them and say the <span class="m">A535</span> line.</li>
+<li><b>Figures tab</b> — the first chart. "Right means the structure model likes it, up means the sequence
+model likes it. Everything in the green corner is backed by both." Then point at <span class="m">N433T</span>
+alone in the bottom-left: "and that is the one they both miss."</li>
+<li><b>Hits tab</b> — 15 candidates with a green tick. Stop there.</li>
 </ul>
 <h3>The link</h3>
 <ul class="tight">
-<li>GitHub link on the <b>final slide</b> and in the <b>submission email body</b>, so it survives the room.</li>
-<li>Have the app already open and loaded on your phone before you walk in. Do not load it live.</li>
-<li>If the projector is available, open it there instead &mdash; it is responsive and works at any width.</li>
+<li><b>github.com/omarlevi/thermopareto</b> on the final slide and in the submission email body.</li>
+<li>Have the app already open on the laptop before you walk in. Do not build it live.</li>
+<li>The web version works on any device if a judge wants it on their own screen.</li>
 </ul>
-<p class="small">If a judge asks why it is not a native app: a native build cannot be handed to four people
-at once, opened from a slide, or checked afterwards. A link does all three. Say that plainly; it is a design
-decision, not a shortcut.</p>
+<p class="small">If asked why not a native App Store app: a native build cannot be handed to four people at
+once, opened from a slide, or checked afterwards. A link does all three. It is a design decision, not a
+shortcut — and the app itself <i>is</i> native Swift, running on an iPhone.</p>
 
-<h2>6 · Q&amp;A preparation</h2>
-<table>
-<tr><th>Likely question</th><th>Answer</th></tr>
-<tr><td><i>"Hasn't thermostable T7 already been done?"</i> <b>(expect this)</b></td><td>Yes — name T7T+, M5, V7abcd, M30. "They optimised stability. T7T+ lost 41% of its activity. We optimise both axes, and we used their variants as our test set."</td></tr>
-<tr><td><i>"How do you know your predictions mean anything?"</i></td><td>That is exactly what the four pre-registered tests measure. Give the results, good or bad.</td></tr>
-<tr><td><i>"Why should I trust a sequence-based k<sub>cat</sub> predictor?"</i></td><td>You should not, by default. That is why we tested it on published variants with known activity costs before using it. Report what we found.</td></tr>
-<tr><td><i>"Did you validate in the lab?"</i></td><td>No. These are predictions. Here is the exact experiment that would test them.</td></tr>
-<tr><td><i>"What would you do with another week?"</i></td><td>Order the top three as gene fragments, express in BL21, thermal-shift assay, IVT at 37/45/50&nbsp;°C, dsRNA immunoblot against WT and V7abcd as controls.</td></tr>
-<tr><td><i>"Why this enzyme?"</i></td><td>Because it has published ground truth. We wanted a target where we could be proved wrong.</td></tr>
-<tr><td><i>"Is the pipeline specific to T7?"</i></td><td>No. Any enzyme with a structure and a substrate SMILES. T7 is the test case because the answer key exists.</td></tr>
-</table>
-
-<h2>7 · Delivery</h2>
-<ul>
+<h2>10 · Delivery</h2>
+<ul class="tight">
 <li>Rehearse aloud <b>three times with a timer</b>. Three minutes is shorter than it sounds.</li>
-<li>One figure carries the whole talk. If a slide needs explaining, cut it.</li>
+<li>Lead the failure, don't bury it. The teams who hide negative results are the ones who get found out.</li>
 <li>Hand over once, cleanly. Decide the handover sentence in advance.</li>
-<li>Never say "we proved". Say "we predict", "we measured", "our pipeline ranked".</li>
-<li>If a number is uncertain, say the uncertainty out loud before a judge asks.</li>
-<li>Greyscale-check the figure. Projectors lie.</li>
+<li>Never say "we proved". Say "we predict", "we measured", "both methods ranked".</li>
+<li>Say every uncertainty out loud before a judge asks for it.</li>
+<li>Greyscale-check the figures. Projectors lie.</li>
 </ul>
 
 <div class="pagebreak"></div>
-<h2>8 · Your notes — ideas to work in</h2>
-<p class="small">Write anything here: framings, analogies, things to mention, questions you want answered,
-slides you want made. We will fold them into the script.</p>
-
+<h2>11 · Your notes</h2>
+<p class="small">Anything you want worked in: framings, analogies, slides, questions.</p>
 <h4>Ideas for the pitch</h4>
 <div class="notes"></div>
 <div class="notes"></div>
-
 <h4>Things to double-check before submitting</h4>
 <div class="notes"></div>
-
-<h4>Questions to ask the organisers / judges</h4>
-<div class="notes"></div>
-
 <h4>Who is actually judging (fill in Thursday night)</h4>
 <div class="notes"></div>
-
 <h4>Anything else</h4>
-<div class="notes"></div>
 <div class="notes"></div>
 
 </body></html>
