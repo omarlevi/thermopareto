@@ -1,0 +1,52 @@
+{
+  "tool": "CatPred (Nature Communications 2025)",
+  "jobs": [
+    {"id":"d568a5d5-f2a4-4f24-9b29-996c6cc75225","n_pairs":1,"duration_s":613.4,"note":"wild type only"},
+    {"id":"d74fa922-0e83-4004-be71-53941467f221","n_pairs":8,"duration_s":1651.2,"note":"8 variants"}
+  ],
+  "substrate": "ATP (SMILES Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O)",
+  "units": "Prediction_log10 of kcat in s^-1; SD in log10 units",
+  "wild_type": {"kcat_log10": -0.023976, "kcat_linear": 0.946289,
+                "SD_total": 1.125272, "SD_aleatoric": 0.375791, "SD_epistemic": 1.060669,
+                "km_log10": -0.655985, "km_SD_total": 0.324706},
+  "variants": [
+    {"name":"V7abcd","n_muts":7,"kcat_log10":0.0000,"delta_vs_WT":0.0240,"SD_total":0.969,"published_activity_pct":90},
+    {"name":"M5","n_muts":5,"kcat_log10":-0.0797,"delta_vs_WT":-0.0557,"SD_total":1.079,"published_activity_pct":100},
+    {"name":"M30","n_muts":6,"kcat_log10":0.1104,"delta_vs_WT":0.1344,"SD_total":0.981,"published_activity_pct":null},
+    {"name":"Q744R","n_muts":1,"kcat_log10":-0.0272,"delta_vs_WT":-0.0033,"SD_total":1.128,"role":"compensatory"},
+    {"name":"H772R","n_muts":1,"kcat_log10":-0.0240,"delta_vs_WT":0.0000,"SD_total":1.128,"role":"compensatory"},
+    {"name":"S430P","n_muts":1,"kcat_log10":-0.1304,"delta_vs_WT":-0.1064,"SD_total":1.206,"role":"stabiliser"},
+    {"name":"N433T","n_muts":1,"kcat_log10":0.0841,"delta_vs_WT":0.1081,"SD_total":1.024,"role":"stabiliser"},
+    {"name":"A535M","n_muts":1,"kcat_log10":0.0747,"delta_vs_WT":0.0987,"SD_total":0.971,"role":"novel candidate, near catalytic D537"}
+  ],
+  "signal_to_noise": {
+    "total_spread_across_9_sequences_log10": 0.241,
+    "mean_SD_total_log10": 1.061,
+    "ratio": 0.227,
+    "interpretation": "The entire spread across every sequence tested - including variants that differ by seven mutations - is 4.4x SMALLER than the uncertainty on a single prediction."
+  },
+  "effect_size_context": {
+    "published_single_stabiliser_activity_cost_pct": 30,
+    "that_cost_in_log10": 0.155,
+    "model_SD_total_log10": 1.061,
+    "ratio": 0.146,
+    "interpretation": "The effect we need to detect is ~7x smaller than the model's own error bar."
+  },
+  "P2_verdict": {
+    "status": "FAIL - cannot resolve",
+    "detail": "Q744R and H772R, the two published activity-restoring mutations, differ from wild type by -0.003 and 0.000 log10 units respectively, against an SD of 1.13. CatPred cannot distinguish them from wild type at all."
+  },
+  "P3_verdict": {
+    "status": "FAIL - wrong order, but within noise",
+    "detail": "V7abcd (90% of WT activity) is predicted slightly ABOVE wild type (+0.024); M5 (~100% of WT) is predicted slightly BELOW (-0.056). Reality is the reverse. The gap (0.080) is ~13x smaller than the error bar, so this is noise rather than a real inversion - but it means the ranking carries no information.",
+    "note": "T7T+ could not be tested: its 30-mutation list is not published in the sources we could reach."
+  },
+  "P4_verdict": {
+    "status": "INCONCLUSIVE",
+    "detail": "Only two of the characterised variants carry a published activity percentage, which is not enough to estimate a stability-activity correlation of our own."
+  },
+  "epistemic_dominance": {
+    "note": "SD_epistemic (1.06) dominates SD_aleatoric (0.38) for every sequence. CatPred is telling us plainly that T7 RNA polymerase lies outside its training distribution - this is model ignorance, not experimental noise."
+  },
+  "conclusion": "The stability axis works and is validated (P1, binomial p = 0.0086). The activity axis does not resolve single mutations on this target. The honest deliverable is a validated stability predictor plus a quantified demonstration that the kinetics half of the Pareto method is not yet supported by available models."
+}

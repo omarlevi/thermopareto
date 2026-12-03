@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Afrah — Vecura run instructions</title>
+<link rel="stylesheet" href="_print.css"></head><body>
+
+<h1>Afrah — one Vecura job, start to finish</h1>
+<div class="meta">
+  <span><b>Time needed</b> ~10 min setup, then it runs on its own</span>
+  <span><b>Tool</b> TemStaPro</span>
+  <span><b>Why you</b> Omar's account can only run one job at a time and it is busy</span>
+</div>
+
+<p class="lede">We need a second, independent read on protein stability. Omar's account is tied up running
+the kinetics model, and Vecura only allows one job per account at a time — so this one has to come from
+yours. Everything you need is in one file; the job itself is four clicks.</p>
+
+<h2>What this is for, in one paragraph</h2>
+<p>Our project predicts which mutations make T7 RNA polymerase survive higher temperatures. We already have
+one predictor's answer (ProteinMPNN-ddG, which works from the 3D structure). TemStaPro is a completely
+different method — it works from the amino-acid sequence using a protein language model. If two
+independent methods agree on the same mutations, that is far stronger than either alone. If they
+disagree, that is worth knowing too, and we will say so.</p>
+
+<h2>Step 1 · Set up your Vecura account</h2>
+<ol class="tight">
+<li>Go to <b>https://vecura.com</b> and sign up with your <b>@duke.edu</b> email.</li>
+<li>Use referral code <b>MARIA-O-VCF26</b>.</li>
+<li>Claim the <b>Education Pack</b>. You should see <b>6,000,000 tokens</b> on the Plans page.
+  Confirm this before continuing — if it says 50,000 you are on the Free plan and the verification
+  did not go through.</li>
+</ol>
+
+<h2>Step 2 · Run the job</h2>
+<ol class="tight">
+<li>Go to <b>https://app.vecura.com/tools/temstapro</b></li>
+<li>In <b>Job Name</b>, type: <code>T7-temstapro-42seqs</code></li>
+<li>In the <b>FASTA Input</b> box, paste the <i>entire</i> contents of the file
+  <code>temstapro_input.fasta</code> that Omar sent you. It should say <b>42 sequences</b> underneath the
+  box once pasted. <b>If it does not say 42, stop and tell Omar.</b></li>
+<li>Turn <b>More Thresholds</b> <b>ON</b>. This adds the 70, 75 and 80 °C thresholds and the
+  mesophilic / thermophilic labels. We want the extra resolution.</li>
+<li>Leave everything under <b>Advanced</b> at its default.</li>
+<li>Click <b>Run</b>.</li>
+</ol>
+<div class="box">
+<h4>What you should see</h4>
+<p>A token estimate of roughly a few thousand — nowhere near your 6 million, so do not worry about cost.
+The job may take anywhere from a few minutes to about an hour. You do not need to sit and watch it;
+Vecura emails you when it is done.</p>
+</div>
+
+<h2>Step 3 · Send the results back</h2>
+<ol class="tight">
+<li>When the run finishes, open the <b>Files</b> tab in the results panel.</li>
+<li>Download the result file (it will be a <code>.json</code>, possibly also offered as CSV — grab both if
+  both are there).</li>
+<li>Send the file(s) to Omar. He will drop them into the project folder.</li>
+<li>Also tell him the <b>job ID</b> — it is in the browser address bar after <code>?jobId=</code>.</li>
+</ol>
+
+<div class="box warn">
+<h4>If something goes wrong</h4>
+<p><b>"You've reached your limit of 1 job at a time"</b> — you have another job running. Wait for it,
+or cancel it from Run history.</p>
+<p><b>The job fails or says "could not finish"</b> — this happened to us once with non-default settings.
+Click Run again with the defaults exactly as above. No credits are charged for a failed run.</p>
+<p><b>The sequence count is wrong</b> — the paste was truncated. Try opening the file in a plain text
+editor rather than a word processor, select all, and paste again.</p>
+</div>
+
+<h2>What is actually in the file</h2>
+<p>42 sequences of T7 RNA polymerase, each 883 amino acids. The names tell you what each one is:</p>
+<table>
+<tr><th>Prefix</th><th>Count</th><th>What it is</th></tr>
+<tr><td><code>WT_</code></td><td>1</td><td>Wild-type T7 RNA polymerase, the baseline</td></tr>
+<tr><td><code>VAR_</code></td><td>4</td><td>Published multi-mutation variants (M5, M5/G788A, V7abcd, M30) — these have measured thermostability, so they are our yardstick</td></tr>
+<tr><td><code>PUB_</code></td><td>17</td><td>Published single mutations. Five are known stabilisers, two are activity-restoring, ten reduce double-stranded RNA by-product and act as our negative control</td></tr>
+<tr><td><code>NEW_</code></td><td>20</td><td>Our own top predictions. Nobody has tested these</td></tr>
+</table>
+
+<h2>The one thing worth understanding before the pitch</h2>
+<p>You will likely be asked about this, so here is the logic in plain terms.</p>
+<p>The published variants in this file have <b>known</b> thermostability. So when TemStaPro gives us
+numbers, we can check them against reality before we trust anything it says about our new candidates.
+That is the whole design of the project: <b>earn trust on the known answers first, then make new
+predictions</b>. Most teams skip straight to the new predictions, which is why their numbers cannot be
+checked by anyone.</p>
+<p>Concretely: V7abcd and M5 should come out more thermostable than wild type. If TemStaPro says they are
+not, then TemStaPro is not useful for this target, and we report that honestly rather than hiding it.</p>
+
+<h2>Optional second job, only if you have time</h2>
+<p>If the TemStaPro run finishes and you want to do one more, run <b>DLKcat</b>
+(<code>https://app.vecura.com/tools/dlkcat</code>). It predicts enzyme turnover and gives us an independent
+check on the activity model Omar is running. Ask him for the input first — it needs sequences paired with
+a substrate SMILES string, which is a different file. Do not guess the SMILES.</p>
+
+</body></html>

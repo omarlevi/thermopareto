@@ -129,3 +129,63 @@ do not shift T<sub>m</sub>, the method is wrong.
 - Boorla VS, Maranas CD. *CatPred.*
   [Nature Communications 16, 2025](https://www.nature.com/articles/s41467-025-57215-9)
 - StaB-ddG. [Predicting mutational effects on protein binding from folding energy](https://arxiv.org/pdf/2507.05502), ICML 2025.
+
+---
+
+## Result: the activity axis fails, and we can say by how much
+
+After the stability scan we ran **CatPred** on wild type plus eight variants (2,265 s of compute) to put
+turnover numbers beside the stability scores. It cannot resolve single mutations on this target.
+
+| Sequence | muts | k<sub>cat</sub> vs WT (log₁₀) | ± SD | Published activity |
+|---|---|---|---|---|
+| Wild type | — | +0.000 | ±1.13 | baseline |
+| V7abcd | 7 | +0.024 | ±0.97 | 90% of WT |
+| M5 | 5 | −0.056 | ±1.08 | ~100% of WT |
+| M30 | 6 | +0.134 | ±0.98 | — |
+| `Q744R` | 1 | −0.003 | ±1.13 | compensatory |
+| `H772R` | 1 | +0.000 | ±1.13 | compensatory |
+| `S430P` | 1 | −0.106 | ±1.21 | stabiliser |
+| `N433T` | 1 | +0.108 | ±1.02 | stabiliser |
+| `A535M` | 1 | +0.099 | ±0.97 | novel, near catalytic D537 |
+
+**The entire spread across all nine sequences is 0.241 log₁₀ units. The mean error bar on a single
+prediction is 1.061.** Every difference we are trying to read is **4.4× smaller than the noise on the
+measurement reading it.**
+
+- **P2 fails.** The two published activity-restoring mutations land at −0.003 and 0.000 against wild type.
+  CatPred cannot separate them from wild type at all.
+- **P3 fails.** V7abcd (90% of WT) is predicted *above* wild type; M5 (~100%) *below*. Reality is the
+  reverse. The gap is ~13× smaller than the error bar, so it is noise — which is the point: the ranking
+  carries no information.
+- **The model says so itself.** For every sequence `SD_epistemic` (1.06) dominates `SD_aleatoric` (0.38).
+  That is CatPred reporting that T7 RNA polymerase lies outside its training distribution.
+
+### What this means for the method
+
+The Pareto idea needs two working axes. We validated one and falsified the other, on the same target, in
+one night, with pre-registered tests.
+
+The stability axis is usable now. The activity axis is not, because no public sequence-based kinetics
+model has single-mutation resolution on an 883-residue phage polymerase it has never seen. **So our
+shortlist is honestly a stability shortlist, not a Pareto front.** Claiming otherwise would require an
+activity number we have shown we do not have.
+
+The next move is not a better ranking. It is 16 thermal-shift assays, which would cost less than the
+compute we just spent.
+
+## The app
+
+`app/` contains a native SwiftUI iOS app showing the benchmark, the figure, an interactive Cα trace of
+T7 RNAP with the predicted hotspots, and the candidate list. Build and run it with:
+
+```
+cd app
+xcrun swiftc -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
+  -target arm64-apple-ios17.0-simulator -O -whole-module-optimization \
+  -o RunningHot.app/RunningHot Sources/Data.swift Sources/App.swift
+xcrun simctl install booted RunningHot.app && xcrun simctl launch booted edu.dukekunshan.runninghot
+```
+
+`viewer.html` is the same content as a single self-contained web page, which is what the judges get a
+link to.

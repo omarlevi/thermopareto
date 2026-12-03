@@ -8,6 +8,7 @@ root = pathlib.Path(__file__).parent
 ca   = json.loads((root / "results/ca_trace.json").read_text())
 nuc  = json.loads((root / "results/nuc_trace.json").read_text())
 res  = json.loads((root / "results/stability_results.json").read_text())
+kin  = json.loads((root / "results/kinetics_results.json").read_text())
 
 cand_txt = (root / "results/candidates_top60.txt").read_text().split()
 cands = [{"m": t.split(":")[0], "d": float(t.split(":")[1])} for t in cand_txt]
@@ -40,6 +41,7 @@ payload = {
     "job": res["job"],
     "catalytic": CATALYTIC,
     "domains": DOM,
+    "kin": kin,
 }
 
 HTML = """<!DOCTYPE html>
@@ -107,6 +109,9 @@ section[hidden]{display:none}
 .pill.pass{background:var(--good-soft);color:var(--good)}
 .pill.part{background:var(--gold-soft);color:var(--gold)}
 .pill.wait{background:var(--teal-soft);color:var(--teal)}
+.pill.fail{background:#fdeaea;color:#a3271f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.fail{background:#2d1413;color:#f08a7e}}
+:root[data-theme="dark"] .pill.fail{background:#2d1413;color:#f08a7e}
 .m{font-family:var(--fm);font-size:.87em}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:7px;background:var(--surface);margin:0 0 14px}
 table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
@@ -154,12 +159,12 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-si
   <div class="tiles">
     <div class="tile pass"><div class="k">P1 Recovery</div><div class="v">3/5</div>
       <div class="n">published stabilisers in the top decile of 16,378. Chance predicts 0.5. <b>p = 0.0086</b></div></div>
-    <div class="tile pass"><div class="k">Specificity</div><div class="v">95.4<span style="font-size:1rem"> vs </span>51.6</div>
-      <div class="n">median percentile: stabilisers vs dsRNA controls</div></div>
+    <div class="tile"><div class="k">Specificity</div><div class="v">95.4<span style="font-size:1rem"> vs </span>51.6</div>
+      <div class="n">median percentile: stabilisers vs dsRNA controls. Right direction, but p&nbsp;=&nbsp;0.178 at n&nbsp;=&nbsp;5</div></div>
     <div class="tile hot"><div class="k">Mutations scored</div><div class="v">16,378</div>
       <div class="n">every point mutation, 862 positions &times; 19</div></div>
-    <div class="tile"><div class="k">Compute</div><div class="v">31.5s</div>
-      <div class="n">4,167 tokens, one job on Vecura</div></div>
+    <div class="tile hot"><div class="k">Activity axis</div><div class="v">0.23</div>
+      <div class="n">signal-to-noise. Every difference is 4.4&times; smaller than the error bar &mdash; the kinetics half fails</div></div>
   </div>
 
   <div class="card good">
@@ -175,29 +180,63 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-si
     have mechanisms, and both mark the exact boundary of what this tool can be trusted for.</p>
   </div>
 
-  <div class="card good">
-    <h3>Specificity control <span class="pill pass">Pass</span></h3>
+  <div class="card warn">
+    <h3>Specificity control <span class="pill part">Direction right, underpowered</span></h3>
     <p>The risk with any benchmark like this is that the model simply likes <i>mutations people bothered to
     publish</i>. So we added a negative control: ten published mutations that reduce double-stranded RNA
     by-product. Equally real, equally published, but not stability mutations. A specific model should leave
     them at chance.</p>
-    <p>It does. Stabilisers sit at a median percentile of <b>95.4</b>; the dsRNA controls sit at <b>51.6</b>,
-    which is chance. The model is detecting stability, not notability.</p>
+    <p>It does, by eye. Stabilisers sit at a median percentile of <b>95.4</b>; the dsRNA controls sit at
+    <b>51.6</b>, which is chance.</p>
+    <p><b>But we will not call this significant.</b> A Mann–Whitney test on 5 versus 10 points gives
+    U = 36, z = +1.35, <b>p = 0.178</b>. The separation is in the right direction and the effect looks
+    large, but with five stabilisers the test cannot resolve it. Reporting this as a clean pass would be
+    the exact overclaim this project exists to avoid.</p>
     <div class="scroll"><table id="t-ctrl"><thead><tr><th>Control mutation</th><th>&Delta;&Delta;G</th><th>Percentile</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 
-  <div class="card warn">
-    <h3>P2 · Compensation <span class="pill part">Partial</span></h3>
-    <p>Both published activity-restoring mutations score high on <i>stability</i> — <span class="m">H772R</span>
-    at the 95.8th percentile, <span class="m">Q744R</span> at the 85.8th. That is suggestive but it is not
-    the test: their published role is rescuing <b>activity</b>. The verdict needs the kinetics axis.</p>
+  <div class="card">
+    <h3>Published variants, stability axis</h3>
+    <p><b>V7abcd</b>, the variant that keeps ~90% of wild-type activity, scores highest of the four.</p>
+    <div class="scroll"><table id="t-var"><thead><tr><th>Variant</th><th>n</th><th>&Sigma;&Delta;&Delta;G</th><th>mean</th><th>Published</th></tr></thead><tbody></tbody></table></div>
   </div>
 
-  <div class="card warn">
-    <h3>P3 · Head-to-head <span class="pill wait">Awaiting kinetics</span></h3>
-    <p>On stability alone, the aggregate scores already order the published variants sensibly —
-    <b>V7abcd</b>, the variant that keeps ~90% of wild-type activity, scores highest of the four.</p>
-    <div class="scroll"><table id="t-var"><thead><tr><th>Variant</th><th>n</th><th>&Sigma;&Delta;&Delta;G</th><th>mean</th><th>Published</th></tr></thead><tbody></tbody></table></div>
+  <div class="card" style="border-left:3px solid var(--ember)">
+    <h3>P2 &amp; P3 · The activity axis <span class="pill fail">Fails</span></h3>
+    <p>This is the result we did not want and the one worth the most. We ran CatPred on wild type plus
+    eight variants — 2,265 seconds of compute — to put turnover numbers against the stability scores.
+    It cannot do the job on this target, and we can say exactly how badly.</p>
+    <div class="scroll"><table id="t-kin"><thead><tr><th>Sequence</th><th>muts</th><th>k<sub>cat</sub> vs WT<br><span style="font-weight:400;text-transform:none">log<sub>10</sub></span></th><th>&plusmn; SD</th><th>Published activity</th></tr></thead><tbody></tbody></table></div>
+    <p><b>The whole spread across all nine sequences is 0.241 log<sub>10</sub> units. The mean error bar on
+    a single prediction is 1.061.</b> Every difference we are trying to read is roughly
+    <b>4.4&times; smaller than the noise</b> on the measurement reading it.</p>
+    <ul class="tight">
+      <li><b>P2 fails.</b> <span class="m">Q744R</span> and <span class="m">H772R</span>, the two published
+      activity-restoring mutations, land at &minus;0.003 and 0.000 against wild type. CatPred cannot
+      separate them from wild type at all.</li>
+      <li><b>P3 fails.</b> V7abcd (90% of WT activity) is predicted slightly <i>above</i> wild type;
+      M5 (~100%) slightly <i>below</i>. Reality is the reverse. The gap is ~13&times; smaller than the
+      error bar, so it is noise rather than a true inversion — which is the point: the ranking carries
+      no information.</li>
+      <li><b>And the model says so itself.</b> For every sequence, <span class="m">SD_epistemic</span>
+      (1.06) dominates <span class="m">SD_aleatoric</span> (0.38). That is CatPred reporting that T7 RNA
+      polymerase lies outside its training distribution. It is model ignorance, not experimental noise.</li>
+    </ul>
+    <p>For scale: a published stabilising mutation costs about 30% of activity, which is 0.155 log<sub>10</sub>
+    units — about <b>one seventh</b> of the model's own error bar. No amount of careful ranking rescues that.</p>
+  </div>
+
+  <div class="card good">
+    <h3>What this means for the method</h3>
+    <p>The Pareto idea needs two working axes. We validated one and falsified the other, on the same target,
+    in the same night, with pre-registered tests.</p>
+    <p><b>The stability axis is usable now</b> — it recovers published stabilisers at p = 0.0086 and leaves
+    unrelated published mutations at chance. <b>The activity axis is not</b>, because no public
+    sequence-based kinetics model has single-mutation resolution on a 883-residue phage polymerase it has
+    never seen.</p>
+    <p>So the shortlist we produce is honestly a <i>stability</i> shortlist, not a Pareto front. Saying
+    otherwise would require an activity number we have shown we do not have. The next move is not a better
+    ranking — it is 16 thermal-shift assays, which would cost less than the compute we just spent.</p>
   </div>
 </section>
 
@@ -214,8 +253,9 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-si
       <span><i style="background:var(--muted);opacity:.35"></i>all 16,378</span>
     </div>
     <figcaption>Horizontal position is percentile rank among all scored mutations. Grey is the full
-    distribution, thinned for drawing. Note the separation between the ember and teal groups: that gap
-    is the specificity result.</figcaption>
+    distribution, thinned for drawing. The gap between the ember and teal groups is the specificity
+    result — large to the eye, but only five ember points, so the formal test does not reach
+    significance (p&nbsp;=&nbsp;0.178).</figcaption>
   </figure>
   <figure>
     <canvas id="cv-hist" height="230" aria-label="Distribution of predicted stability change"></canvas>
@@ -338,6 +378,13 @@ function fillTable(id, rows, cls) {
 }
 fillTable('#t-stab', D.stab, '');
 fillTable('#t-ctrl', D.ctrl, 'ctrl');
+document.querySelector('#t-kin tbody').innerHTML = [
+  {name:'Wild type', n:0, d:0, sd:D.kin.wild_type.SD_total, act:'baseline'},
+  ...D.kin.variants.map(v=>({name:v.name, n:v.n_muts, d:v.delta_vs_WT, sd:v.SD_total,
+    act: v.published_activity_pct ? v.published_activity_pct+'% of WT' : (v.role||'—')}))
+].map(r=>`<tr><td class="m">${r.name}</td><td>${r.n||'—'}</td>
+  <td>${r.d>0?'+':''}${r.d.toFixed(3)}</td><td>&plusmn;${r.sd.toFixed(2)}</td>
+  <td style="white-space:normal">${r.act}</td></tr>`).join('');
 document.querySelector('#t-var tbody').innerHTML = Object.entries(D.variants)
   .filter(([k]) => k !== 'note')
   .sort((a, b) => b[1].mean_ddg - a[1].mean_ddg)
