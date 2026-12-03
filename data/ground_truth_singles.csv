@@ -1,0 +1,18 @@
+mutation,wt,pos,mt,domain,eff_class,effect,conf
+S430P,S,430,P,palm,stabilising,strengthens CTD-NTD interactions,B
+N433T,N,433,T,palm,stabilising,strengthens CTD-NTD interactions,B
+F849I,F,849,I,CTD,stabilising,acts within the CTD,B
+F880Y,F,880,Y,CTD,stabilising,acts within the CTD,B
+S633P,S,633,P,fingers,stabilising,O-helix; may kink it,B
+Q744R,Q,744,R,specificity-loop,compensatory,restores activity when combined with stabilisers,B
+H772R,H,772,R,fingers,compensatory,restores activity when combined with stabilisers,B
+G47A,G,47,A,C-helix,dsRNA,"~20% better 3'-end homogeneity, 30% lower IFN-beta",B
+G47W,G,47,W,C-helix,dsRNA,much less full-length dsRNA; weakens promoter binding,B
+P266L,P,266,L,C-linker,dsRNA,"fewer 4-7nt abortives, slightly more 9-11nt",B
+G753A,G,753,A,specificity-loop,dsRNA,"~82% dsRNA reduction, more fragmentation",B
+A390N,A,390,N,thumb,dsRNA,">80% dsRNA reduction, comparable yield",B
+A390W,A,390,W,thumb,dsRNA,">80% dsRNA reduction, comparable yield",B
+N433D,N,433,D,palm,dsRNA,">80% dsRNA reduction, comparable yield",B
+G436A,G,436,A,palm,dsRNA,">80% dsRNA reduction, comparable yield",B
+R632Q,R,632,Q,fingers,dsRNA,">80% dsRNA reduction, comparable yield",B
+Q649L,Q,649,L,fingers,dsRNA,">80% dsRNA reduction, comparable yield",B

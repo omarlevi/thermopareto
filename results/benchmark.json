@@ -1,0 +1,985 @@
+{
+ "n_mutations": 16378,
+ "source": "results/proteinmpnn_ddg_stability_predictions.csv",
+ "distribution": {
+  "min": -9.046,
+  "p10": -5.613,
+  "median": -2.287,
+  "p90": 0.344,
+  "max": 7.194
+ },
+ "P1": {
+  "muts": [
+   {
+    "mut": "S430P",
+    "ddg": 3.628,
+    "pctile": 99.6458664061546
+   },
+   {
+    "mut": "N433T",
+    "ddg": -6.393,
+    "pctile": 4.396141164977409
+   },
+   {
+    "mut": "F849I",
+    "ddg": 3.245,
+    "pctile": 99.48101111246794
+   },
+   {
+    "mut": "F880Y",
+    "ddg": 1.11,
+    "pctile": 95.43289778971791
+   },
+   {
+    "mut": "S633P",
+    "ddg": -2.626,
+    "pctile": 45.19477347661497
+   }
+  ],
+  "top_decile": 3,
+  "n": 5,
+  "binomial_p": 0.008560000000000002,
+  "median_pctile": 95.43289778971791,
+  "verdict": "PASS"
+ },
+ "control": {
+  "muts": [
+   {
+    "mut": "G47A",
+    "ddg": 0.578,
+    "pctile": 92.0442056417145
+   },
+   {
+    "mut": "G47W",
+    "ddg": 0.916,
+    "pctile": 94.29112223714739
+   },
+   {
+    "mut": "P266L",
+    "ddg": -6.403,
+    "pctile": 4.322872145561119
+   },
+   {
+    "mut": "G753A",
+    "ddg": -2.781,
+    "pctile": 43.06386616192453
+   },
+   {
+    "mut": "A390N",
+    "ddg": -2.87,
+    "pctile": 41.97704237391623
+   },
+   {
+    "mut": "A390W",
+    "ddg": -1.649,
+    "pctile": 60.03785566003175
+   },
+   {
+    "mut": "N433D",
+    "ddg": -5.515,
+    "pctile": 10.69727683477836
+   },
+   {
+    "mut": "G436A",
+    "ddg": -4.3,
+    "pctile": 23.110269874221515
+   },
+   {
+    "mut": "R632Q",
+    "ddg": -0.327,
+    "pctile": 81.4140920747344
+   },
+   {
+    "mut": "Q649L",
+    "ddg": 1.069,
+    "pctile": 95.21919648308707
+   }
+  ],
+  "median_pctile": 51.550860910978145,
+  "U": 36.0,
+  "z": 1.347219358530748,
+  "p": 0.17790959498698256
+ },
+ "P2": {
+  "muts": [
+   {
+    "mut": "Q744R",
+    "ddg": -0.023,
+    "pctile": 85.77970448162169
+   },
+   {
+    "mut": "H772R",
+    "ddg": 1.2,
+    "pctile": 95.83587739650751
+   }
+  ]
+ },
+ "variants": {
+  "M5": {
+   "n": 5,
+   "sum": -1.0359999999999998,
+   "mean": -0.20719999999999997,
+   "act_pct": 100
+  },
+  "M5_G788A": {
+   "n": 6,
+   "sum": 1.6210000000000002,
+   "mean": 0.2701666666666667,
+   "act_pct": null
+  },
+  "V7abcd": {
+   "n": 7,
+   "sum": 8.677000000000001,
+   "mean": 1.2395714285714288,
+   "act_pct": 90
+  },
+  "M30": {
+   "n": 6,
+   "sum": 2.7150000000000003,
+   "mean": 0.45250000000000007,
+   "act_pct": null
+  }
+ },
+ "candidates": [
+  {
+   "m": "G464L",
+   "d": 7.194,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "S192P",
+   "d": 7.063,
+   "pos": 192,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "V185P",
+   "d": 6.738,
+   "pos": 185,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "E242W",
+   "d": 6.396,
+   "pos": 242,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "G464M",
+   "d": 6.325,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "N165P",
+   "d": 5.309,
+   "pos": 165,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "M362P",
+   "d": 5.149,
+   "pos": 362,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "T630V",
+   "d": 5.117,
+   "pos": 630,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A638I",
+   "d": 5.091,
+   "pos": 638,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A724P",
+   "d": 5.085,
+   "pos": 724,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "E359P",
+   "d": 5.074,
+   "pos": 359,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "S209I",
+   "d": 4.85,
+   "pos": 209,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A124E",
+   "d": 4.725,
+   "pos": 124,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A535M",
+   "d": 4.718,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "G47P",
+   "d": 4.71,
+   "pos": 47,
+   "dom": "C-helix",
+   "published": false
+  },
+  {
+   "m": "F182L",
+   "d": 4.523,
+   "pos": 182,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "L446F",
+   "d": 4.518,
+   "pos": 446,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "E242F",
+   "d": 4.502,
+   "pos": 242,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A159I",
+   "d": 4.43,
+   "pos": 159,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "V690P",
+   "d": 4.389,
+   "pos": 690,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A535W",
+   "d": 4.381,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "G618K",
+   "d": 4.364,
+   "pos": 618,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A638L",
+   "d": 4.36,
+   "pos": 638,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "E242Y",
+   "d": 4.354,
+   "pos": 242,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A234P",
+   "d": 4.334,
+   "pos": 234,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A638V",
+   "d": 4.328,
+   "pos": 638,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A535F",
+   "d": 4.317,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "S541P",
+   "d": 4.316,
+   "pos": 541,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A535Y",
+   "d": 4.24,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "K363P",
+   "d": 4.235,
+   "pos": 363,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "Q135V",
+   "d": 4.169,
+   "pos": 135,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A702V",
+   "d": 4.159,
+   "pos": 702,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A323L",
+   "d": 4.147,
+   "pos": 323,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A808W",
+   "d": 4.119,
+   "pos": 808,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "G464I",
+   "d": 4.116,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A354P",
+   "d": 4.089,
+   "pos": 354,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "Q169D",
+   "d": 4.065,
+   "pos": 169,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "A638M",
+   "d": 4.009,
+   "pos": 638,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A535L",
+   "d": 4.004,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "V426M",
+   "d": 3.965,
+   "pos": 426,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "A323I",
+   "d": 3.923,
+   "pos": 323,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "G572E",
+   "d": 3.905,
+   "pos": 572,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A159V",
+   "d": 3.869,
+   "pos": 159,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "S209L",
+   "d": 3.853,
+   "pos": 209,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "Y116W",
+   "d": 3.817,
+   "pos": 116,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "E187P",
+   "d": 3.791,
+   "pos": 187,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "Q786I",
+   "d": 3.722,
+   "pos": 786,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A428P",
+   "d": 3.718,
+   "pos": 428,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "A881G",
+   "d": 3.71,
+   "pos": 881,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "M81V",
+   "d": 3.672,
+   "pos": 81,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "G47D",
+   "d": 3.671,
+   "pos": 47,
+   "dom": "C-helix",
+   "published": false
+  },
+  {
+   "m": "G618Q",
+   "d": 3.649,
+   "pos": 618,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G464T",
+   "d": 3.638,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "H545T",
+   "d": 3.632,
+   "pos": 545,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "S430P",
+   "d": 3.628,
+   "pos": 430,
+   "dom": "palm",
+   "published": true
+  },
+  {
+   "m": "A883F",
+   "d": 3.623,
+   "pos": 883,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "K392V",
+   "d": 3.618,
+   "pos": 392,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "G572D",
+   "d": 3.614,
+   "pos": 572,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "K392I",
+   "d": 3.592,
+   "pos": 392,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "A535I",
+   "d": 3.58,
+   "pos": 535,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "A808Y",
+   "d": 3.566,
+   "pos": 808,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "Q568P",
+   "d": 3.507,
+   "pos": 568,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "C839H",
+   "d": 3.487,
+   "pos": 839,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A258D",
+   "d": 3.486,
+   "pos": 258,
+   "dom": "C-linker",
+   "published": false
+  },
+  {
+   "m": "G675D",
+   "d": 3.48,
+   "pos": 675,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A702I",
+   "d": 3.425,
+   "pos": 702,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "S209V",
+   "d": 3.421,
+   "pos": 209,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "S202P",
+   "d": 3.399,
+   "pos": 202,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A692F",
+   "d": 3.336,
+   "pos": 692,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A149L",
+   "d": 3.329,
+   "pos": 149,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "S209M",
+   "d": 3.319,
+   "pos": 209,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "D787I",
+   "d": 3.314,
+   "pos": 787,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G645D",
+   "d": 3.311,
+   "pos": 645,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "T630I",
+   "d": 3.294,
+   "pos": 630,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "Q169N",
+   "d": 3.286,
+   "pos": 169,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "G675E",
+   "d": 3.272,
+   "pos": 675,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G645E",
+   "d": 3.267,
+   "pos": 645,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "D506K",
+   "d": 3.261,
+   "pos": 506,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "G464W",
+   "d": 3.257,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "S539P",
+   "d": 3.247,
+   "pos": 539,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "F849I",
+   "d": 3.245,
+   "pos": 849,
+   "dom": "CTD",
+   "published": true
+  },
+  {
+   "m": "R722P",
+   "d": 3.244,
+   "pos": 722,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "Q568N",
+   "d": 3.207,
+   "pos": 568,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "N171W",
+   "d": 3.178,
+   "pos": 171,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "K392T",
+   "d": 3.157,
+   "pos": 392,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "A181D",
+   "d": 3.152,
+   "pos": 181,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "T835M",
+   "d": 3.143,
+   "pos": 835,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "Y518L",
+   "d": 3.141,
+   "pos": 518,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A327P",
+   "d": 3.129,
+   "pos": 327,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A519L",
+   "d": 3.111,
+   "pos": 519,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "Q786V",
+   "d": 3.082,
+   "pos": 786,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "Q848I",
+   "d": 3.081,
+   "pos": 848,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "A702M",
+   "d": 3.069,
+   "pos": 702,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G464F",
+   "d": 3.036,
+   "pos": 464,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "R96P",
+   "d": 3.033,
+   "pos": 96,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "L706I",
+   "d": 3.013,
+   "pos": 706,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G675T",
+   "d": 3.011,
+   "pos": 675,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "Q324A",
+   "d": 3.003,
+   "pos": 324,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "G618R",
+   "d": 3.002,
+   "pos": 618,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G47S",
+   "d": 2.997,
+   "pos": 47,
+   "dom": "C-helix",
+   "published": false
+  },
+  {
+   "m": "E350K",
+   "d": 2.99,
+   "pos": 350,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "H161V",
+   "d": 2.988,
+   "pos": 161,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "M219L",
+   "d": 2.987,
+   "pos": 219,
+   "dom": "promoter-binding",
+   "published": false
+  },
+  {
+   "m": "A808M",
+   "d": 2.978,
+   "pos": 808,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "K713P",
+   "d": 2.948,
+   "pos": 713,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "Q737L",
+   "d": 2.947,
+   "pos": 737,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "A638T",
+   "d": 2.939,
+   "pos": 638,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "G675Q",
+   "d": 2.936,
+   "pos": 675,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "S265P",
+   "d": 2.927,
+   "pos": 265,
+   "dom": "C-linker",
+   "published": false
+  },
+  {
+   "m": "S495N",
+   "d": 2.882,
+   "pos": 495,
+   "dom": "CTD",
+   "published": false
+  },
+  {
+   "m": "S806E",
+   "d": 2.853,
+   "pos": 806,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "K721P",
+   "d": 2.852,
+   "pos": 721,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "E45I",
+   "d": 2.85,
+   "pos": 45,
+   "dom": "C-helix",
+   "published": false
+  },
+  {
+   "m": "A808F",
+   "d": 2.848,
+   "pos": 808,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "Q786L",
+   "d": 2.808,
+   "pos": 786,
+   "dom": "fingers",
+   "published": true
+  },
+  {
+   "m": "A188P",
+   "d": 2.8,
+   "pos": 188,
+   "dom": "H-subdomain",
+   "published": false
+  },
+  {
+   "m": "G675K",
+   "d": 2.792,
+   "pos": 675,
+   "dom": "fingers",
+   "published": false
+  },
+  {
+   "m": "R357P",
+   "d": 2.779,
+   "pos": 357,
+   "dom": "thumb",
+   "published": false
+  },
+  {
+   "m": "A808R",
+   "d": 2.772,
+   "pos": 808,
+   "dom": "palm",
+   "published": false
+  },
+  {
+   "m": "Q649I",
+   "d": 2.768,
+   "pos": 649,
+   "dom": "fingers",
+   "published": false
+  }
+ ]
+}

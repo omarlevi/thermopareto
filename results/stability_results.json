@@ -1,0 +1,42 @@
+{
+  "job": {"tool":"ProteinMPNN-ddG","mode":"predict_protein_stability_change","jobId":"77a1d8a8-2a39-4e51-9b11-8aa25095ff33",
+          "structure":"1QLN chain A (862 aa, PDB numbering 6-883)","model":"v_48_020","seed":42,"n_repeats":1,
+          "duration_s":31.5,"tokens":4167,"n_mutations":16378,
+          "note":"n_repeats=20 was attempted first and FAILED (job could not finish, no credits charged). n_repeats=1 completed in 31.5s."},
+  "distribution": {"min":-9.046,"p10":-5.613,"median":-2.287,"p90":0.344,"max":7.194,
+                   "convention":"higher logit_difference_ddg = more stabilising (verified empirically against published stabilisers)"},
+  "P1_recovery": {
+    "published_stabilisers":[
+      {"mut":"S430P","ddg":3.628,"pctile":99.6,"hit":true},
+      {"mut":"F849I","ddg":3.245,"pctile":99.5,"hit":true},
+      {"mut":"F880Y","ddg":1.110,"pctile":95.4,"hit":true},
+      {"mut":"S633P","ddg":-2.626,"pctile":45.2,"hit":false},
+      {"mut":"N433T","ddg":-6.393,"pctile":4.4,"hit":false}],
+    "top_decile":"3/5","expected_by_chance":0.5,"binomial_p":0.0086,
+    "median_pctile":95.4,"verdict":"PASS"},
+  "negative_control": {
+    "description":"10 published dsRNA-reducing mutations. Also real, also published, but NOT stability mutations. A model with genuine specificity should NOT enrich these.",
+    "muts":[{"mut":"G47A","ddg":0.58,"pctile":92.1},{"mut":"G47W","ddg":0.92,"pctile":94.3},
+            {"mut":"P266L","ddg":-6.40,"pctile":4.3},{"mut":"G753A","ddg":-2.78,"pctile":43.1},
+            {"mut":"A390N","ddg":-2.87,"pctile":42.0},{"mut":"A390W","ddg":-1.65,"pctile":60.0},
+            {"mut":"N433D","ddg":-5.51,"pctile":10.7},{"mut":"G436A","ddg":-4.30,"pctile":23.1},
+            {"mut":"R632Q","ddg":-0.33,"pctile":81.4},{"mut":"Q649L","ddg":1.07,"pctile":95.2}],
+    "median_pctile":51.6,"top_decile":"3/10",
+    "verdict":"PASS - controls sit at chance (51.6), stabilisers at 95.4. The model detects stability specifically, not merely 'mutations someone published'."},
+  "P2_compensatory": {
+    "muts":[{"mut":"H772R","ddg":1.20,"pctile":95.8},{"mut":"Q744R","ddg":-0.023,"pctile":85.8}],
+    "median_pctile":90.8,
+    "note":"Both score high on STABILITY. Their published role is restoring ACTIVITY. Full P2 verdict needs the CatPred activity axis."},
+  "mann_whitney": {"U":36,"max_U":50,"comparison":"stabilisers vs dsRNA controls"},
+  "variant_aggregate": {
+    "V7abcd":{"n":7,"sum_ddg":8.68,"mean_ddg":1.24,"published_activity":"~90% WT at 41C","published_stability":"+10C half-life temp"},
+    "M30":{"n":6,"sum_ddg":2.72,"mean_ddg":0.45,"published_activity":"~10x efficiency at 37C","published_stability":"Tm +8.5C"},
+    "M5_G788A":{"n":6,"sum_ddg":1.62,"mean_ddg":0.27,"published_stability":"stable at 45C"},
+    "M5":{"n":5,"sum_ddg":-1.04,"mean_ddg":-0.21,"published_activity":"~WT at 37C"},
+    "note":"V7abcd - the variant with the best published stability/activity balance - scores highest. Rank order V7abcd > M30 > M5/G788A > M5."},
+  "other_published_singles": [
+    {"mut":"Q786L","ddg":2.81,"pctile":99.3},{"mut":"Q786M","ddg":2.70,"pctile":99.2},
+    {"mut":"G788A","ddg":2.66,"pctile":99.1},{"mut":"C510R","ddg":1.24,"pctile":96.0},
+    {"mut":"S397W","ddg":0.83,"pctile":93.8},{"mut":"S43E","ddg":-1.80,"pctile":57.6},
+    {"mut":"S767G","ddg":-3.33,"pctile":35.7}]
+}

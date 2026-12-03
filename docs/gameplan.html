@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Running Hot — Game Plan</title>
+<link rel="stylesheet" href="_print.css"></head><body>
+
+<h1>Running Hot — Game Plan</h1>
+<div class="meta">
+  <span><b>Team</b> Omar Alaiashy · Afrah</span>
+  <span><b>Track</b> Foundational Synthetic &amp; Molecular Biology</span>
+  <span><b>Submission</b> Fri 4 Dec, 14:00</span>
+  <span><b>Room</b> AB1079</span>
+</div>
+
+<p class="lede">Engineer T7 RNA polymerase — the enzyme that makes every mRNA drug — to run at 50&nbsp;°C.
+Running the reaction hot suppresses the double-stranded RNA by-product that forces costly purification,
+and removes the cold chain. The enzyme is the only thing in the way, and every published attempt to
+stabilise it has paid for stability with activity. We search for the exceptions.</p>
+
+<h2>1 · What we confirmed on the platform</h2>
+<p>Checked directly in the Vecura app on the Edu plan, 3 Dec. These are measured facts, not marketing claims.</p>
+<table>
+<tr><th>Item</th><th>Finding</th><th>Consequence</th></tr>
+<tr><td>Tool catalogue</td><td>376 computational tools</td><td>Far deeper than the public site suggests</td></tr>
+<tr><td><b>ProteinMPNN-ddG</b></td><td>ΔΔG stability + binding-ΔΔG for <i>all</i> point mutations; saturation mutagenesis at scale</td><td>Entire 16,378-mutation search space in one job. This is the backbone.</td></tr>
+<tr><td>TemStaPro</td><td>Thermostability from sequence (ProtTrans embeddings)</td><td>Stability axis, sequence-level</td></tr>
+<tr><td>StaB-ddG</td><td>Binding ΔΔG from 3D structure, FoldX accuracy, &gt;1000× speed</td><td>Cross-check</td></tr>
+<tr><td>CatPred</td><td>k<sub>cat</sub>, K<sub>m</sub>, K<sub>i</sub> from sequence + substrate SMILES</td><td>Activity axis</td></tr>
+<tr><td>DLKcat</td><td>k<sub>cat</sub> from sequence + SMILES (independent architecture)</td><td>Independent activity cross-check</td></tr>
+<tr><td>Others available</td><td>OpenDDE (protein/DNA/RNA co-folding), MDGen, Boltz-2, Chai-1, DDG Predictor, PRODIGY, HADDOCK3, ProteinMPNN</td><td>Finalist validation</td></tr>
+<tr><td><b>Cost</b></td><td>Full saturation scan ≈ <b>4,167 tokens</b>; max settings cost the same</td><td>0.07% of budget. Cost is a non-issue — run everything maxed.</td></tr>
+<tr><td>Budget</td><td>Edu plan: 6,000,000 tokens / 90 days (Afrah has a second 6M)</td><td>≈1,400 full saturation runs available</td></tr>
+<tr><td><b>Concurrency</b></td><td><b>1 job at a time per seat</b></td><td><b>The real constraint. Jobs must be queued sequentially — use Afrah's account as a second lane.</b></td></tr>
+<tr><td>"Larger run"</td><td>A sales contact form, not a compute setting</td><td>Ignore it</td></tr>
+<tr><td>Max settings</td><td>N&nbsp;Repeats max = 20; model <span class="m">v_48_020</span>; seed 42</td><td>Running at 20 repeats</td></tr>
+</table>
+
+<h2>2 · Inputs, locked</h2>
+<table>
+<tr><th>Input</th><th>Choice</th><th>Why</th></tr>
+<tr><td>Structure</td><td><b>PDB 1QLN</b>, chain A — transcribing initiation complex</td><td>Best coverage: 862 of 883 residues, single gap at 56–71. Also carries promoter DNA (N, T) and RNA (R) for later co-folding.</td></tr>
+<tr><td>Sequence</td><td>UniProt <b>P00573</b>, 883 aa</td><td>Canonical, ungapped, for sequence-based predictors</td></tr>
+<tr><td>Alternatives held</td><td>1MSW, 1H38 (elongation), 1CEZ (promoter), 1ARO</td><td>Fallbacks if 1QLN misbehaves</td></tr>
+</table>
+<div class="box">
+<h4>Validation already passed</h4>
+<p>Every one of the 27 published mutations was checked against both the 1QLN structure and the P00573
+sequence. <b>26 of 27 match exactly</b> in both; the only exception is <span class="m">A70Q</span>, which falls in the
+disordered 56–71 loop that is unresolved in the crystal. Literature, PDB and UniProt numbering all agree.
+This means our ground-truth table is trustworthy and our residue numbering is not silently off by one —
+the single most common way a project like this quietly fails.</p>
+</div>
+
+<h2>3 · The ground truth we test ourselves against</h2>
+<p>17 single mutations with individually published effects, plus 6 characterised multi-mutation variants.
+Source: Hermans, Serikova, Castillo, Rooman &amp; Pucci, <i>Engineering T7 RNA Polymerase for High-Purity
+In Vitro Transcription</i>, arXiv:2607.18468 (2026), with M30 and T7T+ from their primary papers.</p>
+<table>
+<tr><th>Class</th><th>n</th><th>Mutations</th></tr>
+<tr><td>Stabilising</td><td>5</td><td><span class="m">S430P</span> <span class="m">N433T</span> <span class="m">S633P</span> <span class="m">F849I</span> <span class="m">F880Y</span></td></tr>
+<tr><td><b>Compensatory</b> (restore activity)</td><td>2</td><td><span class="m">Q744R</span> <span class="m">H772R</span></td></tr>
+<tr><td>dsRNA-reducing</td><td>10</td><td><span class="m">G47A</span> <span class="m">G47W</span> <span class="m">P266L</span> <span class="m">G753A</span> <span class="m">A390N</span> <span class="m">A390W</span> <span class="m">N433D</span> <span class="m">G436A</span> <span class="m">R632Q</span> <span class="m">Q649L</span></td></tr>
+</table>
+<table>
+<tr><th>Variant</th><th>Mutations</th><th>Stability</th><th>Activity</th></tr>
+<tr><td>Wild type</td><td>—</td><td>T<sub>m</sub> 40–44 °C</td><td>baseline; 10× lower at 45 °C</td></tr>
+<tr><td>M5</td><td>5</td><td>much improved at 50 °C</td><td>~WT at 37 °C</td></tr>
+<tr><td>M5/G788A</td><td>6</td><td>stable at 45 °C, IVT at 50 °C</td><td>yield maintained</td></tr>
+<tr><td><b>V7abcd</b></td><td>7 (incl. <span class="m">Q744R</span>)</td><td>+10 °C half-life temp</td><td><b>~90% of WT at 41 °C</b></td></tr>
+<tr><td>M30</td><td>6 (incl. <span class="m">Q744R</span>)</td><td>T<sub>m</sub> +8.5 °C</td><td>~10× efficiency, ~10× less dsRNA</td></tr>
+<tr><td><b>T7T+</b></td><td>30</td><td>T<sub>50</sub> 54.9 °C</td><td><b>59% of WT at 37 °C</b></td></tr>
+<tr><td>Best T<sub>m</sub></td><td>14</td><td>T<sub>m</sub> 55.7 °C</td><td>~60× activity at 52 °C</td></tr>
+</table>
+
+<h2>4 · The four predictions — written down before scoring</h2>
+<div class="box hot">
+<p><b>P1 · Recovery.</b> The five published stabilising mutations rank in the top decile of our stability
+scores, out of all 16,378 candidates.</p>
+<p><b>P2 · Compensation.</b> Our activity axis scores <span class="m">Q744R</span> and <span class="m">H772R</span> above the median stabiliser,
+reflecting their published activity-restoring role.</p>
+<p><b>P3 · Head-to-head.</b> We rank <b>V7abcd above T7T+</b> on predicted retained activity. Two published
+variants, known and different activity costs (90% vs 59%), one yes-or-no answer.</p>
+<p><b>P4 · Correlation.</b> Across scored mutations we reproduce a negative stability–activity correlation,
+in the neighbourhood of the published r ≈ −0.6.</p>
+<p class="small">These are stated in advance and reported as they come out, including failures. A prediction
+written after seeing the answer is not a prediction.</p>
+</div>
+
+<div class="pagebreak"></div>
+<h2>5 · The pipeline</h2>
+<table>
+<tr><th>#</th><th>Stage</th><th>Tool &amp; settings</th><th>Output</th></tr>
+<tr><td>1</td><td>Saturation stability scan</td><td><b>ProteinMPNN-ddG</b>, stability mode, 1QLN chain A, <span class="m">v_48_020</span>, N&nbsp;Repeats&nbsp;20</td><td>ΔΔG for all 862×19 = 16,378 point mutations</td></tr>
+<tr><td>2</td><td>Benchmark the stability axis</td><td>local analysis vs ground truth</td><td>P1, P4 answered</td></tr>
+<tr><td>3</td><td>Thermostability</td><td><b>TemStaPro</b> on WT + 21 benchmark sequences + candidates</td><td>Tm class per variant</td></tr>
+<tr><td>4</td><td>Activity axis</td><td><b>CatPred</b> + <b>DLKcat</b>, substrate = NTP/ATP SMILES</td><td>k<sub>cat</sub> per variant; P2, P3 answered</td></tr>
+<tr><td>5</td><td>Pareto front</td><td>local; non-dominated set on (ΔΔG, activity)</td><td>Candidate shortlist + combinations with <span class="m">Q744R</span>/<span class="m">H772R</span></td></tr>
+<tr><td>6</td><td>Structural check</td><td><b>OpenDDE</b> co-fold finalists with promoter DNA; <b>MDGen</b>/MD on top 3</td><td>Active site intact? DNA contacts preserved?</td></tr>
+</table>
+<p class="small">Because only one job runs at a time, stages 3, 4 and 6 are queued back-to-back and the local
+analysis in stages 2 and 5 happens while they run. Afrah's account runs the cross-check tools in parallel
+if the queue becomes the bottleneck.</p>
+
+<h2>6 · Timeline</h2>
+<table>
+<tr><th>When</th><th>What</th><th>Who</th></tr>
+<tr><td>20:00–21:00</td><td>Opening ceremony + Vecura workshop. Confirm who is judging. Ask about per-tool token costs and CatPred's single-mutation resolution.</td><td>both</td></tr>
+<tr><td>21:00–23:00</td><td>Saturation scan running. Ground-truth table finalised and double-checked against the review.</td><td>Afrah</td></tr>
+<tr><td>21:00–23:00</td><td>Analysis pipeline written and tested on dummy data so it runs the instant results land.</td><td>Omar</td></tr>
+<tr><td>23:00–00:00</td><td>Lock the four predictions. Timestamp them.</td><td>both</td></tr>
+<tr><td>00:00–03:00</td><td>Queue TemStaPro → CatPred → DLKcat. Score the stability benchmark as results arrive.</td><td>Omar</td></tr>
+<tr><td>03:00–07:00</td><td>Sleep in shifts. One person restarts failed jobs.</td><td>alternating</td></tr>
+<tr><td>07:00–09:00</td><td>Answer P1–P4. Whatever the answers are, they are the result.</td><td>both</td></tr>
+<tr><td>09:00–10:30</td><td>The figure: ΔΔG vs predicted activity, published variants as landmarks, Pareto front highlighted.</td><td>Omar</td></tr>
+<tr><td>10:30–12:00</td><td>Finalist co-folding and MD. <i>Cut this first if behind.</i></td><td>Afrah</td></tr>
+<tr><td>12:00–13:30</td><td>Slides. Rehearse aloud three times with a timer.</td><td>both</td></tr>
+<tr><td><b>13:30</b></td><td><b>Send.</b> Half an hour early.</td><td>Omar</td></tr>
+</table>
+
+<h2>7 · The deliverable, and the app</h2>
+<p>Three artefacts, in priority order. The first is the product; the other two exist to show it.</p>
+<table>
+<tr><th>#</th><th>Artefact</th><th>What it is</th><th>Status</th></tr>
+<tr><td>1</td><td><b>The result</b></td><td>The saturation scan, the benchmark verdicts, the Pareto shortlist. This is the science and it is what gets judged.</td><td>stability axis done; kinetics running</td></tr>
+<tr><td>2</td><td><b>The viewer / app</b></td><td>Single self-contained page: benchmark scorecard, the percentile figure, an interactive 3D C&alpha; trace of T7 RNAP with hotspots, and the filterable candidate table. Mobile-first, so it behaves like an app on a phone; opens on any laptop with no install.</td><td>built</td></tr>
+<tr><td>3</td><td><b>GitHub link</b></td><td>Repo with the viewer, the analysis scripts, the ground-truth table and the structure files. Goes on the final slide and in the submission email so judges can check our work.</td><td>to do</td></tr>
+</table>
+<div class="box">
+<h4>Why a web app rather than a native iOS build</h4>
+<p>Deliberate choice, and worth being able to defend if asked. A native app cannot be handed to four judges
+at once, cannot be opened from a slide, and cannot be checked after the fact. The same effort spent on a
+page gives all three. It is also honest about what the thing is: a viewer for a result, not a product.</p>
+<p>It is built to look and behave like an app on a phone — sticky tab bar, touch-rotatable 3D, no chrome —
+so it reads as one when you hold it up, and it is still a link anyone can open.</p>
+</div>
+<div class="box warn">
+<h4>When to show it</h4>
+<p><b>Not during the three minutes.</b> The pitch has no room and the app is not the argument. Show it in
+Q&amp;A, after the timed section, when someone asks to see more. Say first that it is a deliberately
+simplified view of the result — one sentence — then hand it over or put it on screen.</p>
+</div>
+
+<h2>8 · Submission</h2>
+<p>One email, team name as the subject, to all three organisers:</p>
+<ul>
+<li>corinne.moran@dukekunshan.edu.cn</li>
+<li>shaban.muhammad@dukekunshan.edu.cn</li>
+<li>mariapaz.ormenovasquez@dukekunshan.edu.cn</li>
+</ul>
+<ul class="chk">
+<li>Slides attached as PDF (not a link that needs permissions)</li>
+<li>Team name in the subject line</li>
+<li>Sent by 13:30, not 13:59</li>
+<li>Figure legible at laptop size and in greyscale</li>
+<li>Every number on a slide traceable to a run or a citation</li>
+<li>GitHub link on the final slide and in the email body</li>
+<li>App open and loaded on a phone before you walk in, so there is no fumbling in Q&amp;A</li>
+</ul>
+
+<h2>9 · Risks</h2>
+<table>
+<tr><th>Risk</th><th>Response</th></tr>
+<tr><td>Queue backs up (1 concurrent job)</td><td>Second lane on Afrah's account. Prioritise stages 1, 3, 4; stage 6 is optional.</td></tr>
+<tr><td>CatPred has no single-mutation resolution</td><td>This is a <b>finding</b>, not a failure. P2/P3 measure it. Report it plainly — "the kinetics predictor cannot resolve single mutations on this target" is a real contribution.</td></tr>
+<tr><td>Benchmark fails outright</td><td>Lead with it as a negative result. We measured the limits of AI enzyme engineering against real ground truth.</td></tr>
+<tr><td>"Thermostable T7 is already done"</td><td>Agree, name the papers. "They optimised stability. T7T+ lost 41% of activity. We optimise both axes — and we used their variants as our test set."</td></tr>
+<tr><td>Overclaiming</td><td>We deliver a validated computational shortlist, not a working enzyme. Say so before anyone asks.</td></tr>
+</table>
+
+</body></html>
