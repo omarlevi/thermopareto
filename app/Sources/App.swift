@@ -99,6 +99,19 @@ struct StructureTab: View {
     @State private var showDNA = true
     @State private var showCat = true
     @State private var tick: CGFloat = 0
+    @State private var zoom: CGFloat = 1
+    @State private var zoomStart: CGFloat = 1
+    @State private var pan = CGSize.zero
+    @State private var panLast = CGSize.zero
+    @State private var panMode = false
+
+    static let zMin: CGFloat = 0.6
+    static let zMax: CGFloat = 8.0
+
+    private func setZoom(_ z: CGFloat) {
+        zoom = min(max(z, Self.zMin), Self.zMax)
+        if zoom <= 1.02 { pan = .zero; panLast = .zero; panMode = false }
+    }
 
     let timer = Timer.publish(every: 1.0 / 30.0, on: .main, in: .common).autoconnect()
 
@@ -116,23 +129,67 @@ struct StructureTab: View {
                     .padding(.horizontal, 16).padding(.top, 6)
 
                 Trace(rot: CGSize(width: rot.width + tick, height: rot.height),
+                      zoom: zoom, pan: pan,
                       showDNA: showDNA, showCat: showCat, hotspots: hotspots)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
-                    .gesture(DragGesture()
-                        .onChanged { v in
-                            spin = false
-                            rot = CGSize(width: last.width + v.translation.width * 0.01,
-                                         height: last.height + v.translation.height * 0.01)
+                    .gesture(
+                        SimultaneousGesture(
+                            DragGesture()
+                                .onChanged { v in
+                                    spin = false
+                                    if panMode {
+                                        pan = CGSize(width: panLast.width + v.translation.width,
+                                                     height: panLast.height + v.translation.height)
+                                    } else {
+                                        rot = CGSize(width: last.width + v.translation.width * 0.01,
+                                                     height: last.height + v.translation.height * 0.01)
+                                    }
+                                }
+                                .onEnded { _ in last = rot; panLast = pan },
+                            MagnificationGesture()
+                                .onChanged { v in
+                                    spin = false
+                                    setZoom(zoomStart * v)
+                                }
+                                .onEnded { _ in zoomStart = zoom }
+                        )
+                    )
+                    .onTapGesture(count: 2) {
+                        withAnimation(.easeOut(duration: 0.22)) {
+                            zoom = 1; zoomStart = 1; pan = .zero; panLast = .zero; panMode = false
                         }
-                        .onEnded { _ in last = rot })
+                    }
+
+                HStack(spacing: 7) {
+                    ZoomKey(sym: "minus") { spin = false; setZoom(zoom / 1.35); zoomStart = zoom }
+                    Text(String(format: "%.1f×", zoom))
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(zoom > 1.02 ? Color.cyan : Color.dim)
+                        .frame(width: 40)
+                    ZoomKey(sym: "plus") { spin = false; setZoom(zoom * 1.35); zoomStart = zoom }
+                    Toggle3D(on: $panMode, label: "Pan", c: .cyan)
+                    Spacer()
+                    Button {
+                        withAnimation(.easeOut(duration: 0.22)) {
+                            zoom = 1; zoomStart = 1; pan = .zero; panLast = .zero; panMode = false
+                        }
+                    } label: {
+                        Text("Reset").font(.system(size: 11))
+                            .foregroundStyle(Color.dim)
+                            .padding(.horizontal, 9).padding(.vertical, 5)
+                            .background(Color.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                    }.buttonStyle(.plain)
+                }.padding(.horizontal, 16)
 
                 HStack(spacing: 7) {
                     Toggle3D(on: $spin,    label: "Spin", c: .cyan)
                     Toggle3D(on: $showDNA, label: "DNA",  c: .violet)
                     Toggle3D(on: $showCat, label: "Active site", c: .rose)
                     Spacer()
-                    Text("drag to rotate").font(.system(size: 10)).foregroundStyle(Color.dim)
+                    Text(panMode ? "drag to pan" : "pinch to zoom · drag to rotate")
+                        .font(.system(size: 10)).foregroundStyle(Color.dim)
                 }.padding(.horizontal, 16)
 
                 HStack(spacing: 13) {
@@ -170,8 +227,25 @@ struct Toggle3D: View {
     }
 }
 
+struct ZoomKey: View {
+    let sym: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: sym)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.cyan)
+                .frame(width: 28, height: 24)
+                .background(Color.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+        }.buttonStyle(.plain)
+    }
+}
+
 struct Trace: View {
     let rot: CGSize
+    let zoom: CGFloat
+    let pan: CGSize
     let showDNA: Bool, showCat: Bool
     let hotspots: Set<Int>
 
@@ -192,9 +266,10 @@ struct Trace: View {
             let all = pts.map { proj($0[1], $0[2], $0[3]) }
             var mn: Float = 1e9, mx: Float = -1e9
             for p in all { mn = min(mn, p.0, p.1); mx = max(mx, p.0, p.1) }
-            let sc = Float(min(size.width, size.height)) * 0.88 / max(mx - mn, 1)
-            func X(_ p: (Float, Float, Float)) -> CGFloat { size.width / 2 + CGFloat(p.0 * sc) }
-            func Y(_ p: (Float, Float, Float)) -> CGFloat { size.height / 2 - CGFloat(p.1 * sc) }
+            let sc = Float(min(size.width, size.height)) * 0.88 * Float(zoom) / max(mx - mn, 1)
+            let ox = size.width / 2 + pan.width, oy = size.height / 2 + pan.height
+            func X(_ p: (Float, Float, Float)) -> CGFloat { ox + CGFloat(p.0 * sc) }
+            func Y(_ p: (Float, Float, Float)) -> CGFloat { oy - CGFloat(p.1 * sc) }
 
             // backbone, depth-shaded in two passes
             for (lo, hi, alpha, w) in [(Float(-1e9), Float(0), 0.22, 1.4),
@@ -234,6 +309,7 @@ struct Trace: View {
                 else if pubPos.contains(resi)           { col = .amber; r = 3.8 }
                 else if candPos.contains(resi)          { col = .cyan; r = 2.4 }
                 guard let c = col else { continue }
+                r *= min(max(sqrt(zoom), 0.85), 2.0)
                 let depth = Double((p.2 - mn) / max(mx - mn, 1))
                 ctx.fill(Path(ellipseIn: CGRect(x: X(p) - r, y: Y(p) - r, width: r * 2, height: r * 2)),
                          with: .color(c.opacity(0.45 + 0.55 * depth)))
