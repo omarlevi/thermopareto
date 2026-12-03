@@ -198,7 +198,59 @@ alone in the bottom-left: "and that is the one they both miss."</li>
 once, opened from a slide, or checked afterwards. A link does all three. It is a design decision, not a
 shortcut — and the app itself <i>is</i> native Swift, running on an iPhone.</p>
 
-<h2>10 · Delivery</h2>
+<h2>10 · Why this matters in the real world</h2>
+<p>Judges score "potential impact". Impact is not a vague gesture at global health — it is a specific
+thing that gets cheaper, faster, or newly possible. Three concrete answers, in order of how defensible
+they are.</p>
+
+<h3>It saves experiments, which is the same as saving money</h3>
+<p>This is the one to lead with, because it is unarguable.</p>
+<ul class="tight">
+<li>A wet lab <b>cannot</b> build and test 16,378 mutants. Synthesising, cloning, expressing and assaying
+each one is days of work and real money per variant. The full space is simply not reachable.</li>
+<li>It can comfortably test 15. <b>That narrowing is the product.</b> Not the ranking — the narrowing.</li>
+<li>The compute to do it cost <b>4,167 tokens</b> and 31.5 seconds. That is less than the cost of a single
+synthetic gene fragment. The screen is effectively free next to the experiment it replaces.</li>
+</ul>
+<p class="small">Phrase it as: "we turned a search nobody could run into sixteen assays somebody can run
+next week."</p>
+
+<h3>It removes a manufacturing step rather than adding one</h3>
+<ul class="tight">
+<li>dsRNA is currently dealt with <b>after</b> the fact, by reverse-phase HPLC. That is an extra unit
+operation in the plant: more equipment, more time, and it loses product, because the by-product has
+similar size and chemistry to the thing you want.</li>
+<li>Suppressing it at the enzyme — by running hot — means that step is not needed, rather than being made
+more efficient. Removing a unit operation is worth far more than optimising one.</li>
+<li>And separately: a reaction that is happy at 50&nbsp;°C does not need a cold room, a chilled line, or
+cold shipping for the enzyme stock.</li>
+</ul>
+<p class="small">Be careful here: we have <b>not</b> costed this. Do not invent a dollar figure. Say
+"removes a step" and let the judge do their own arithmetic.</p>
+
+<h3>It opens doors to other molecules — and tells you when it won't</h3>
+<ul class="tight">
+<li>Nothing in the pipeline is specific to T7. It needs a structure and a sequence. Point it at any enzyme
+where you want stability under stress: industrial enzymes, diagnostic enzymes, biomanufacturing
+catalysts.</li>
+<li>We chose T7 precisely <i>because</i> the answer key exists — we wanted a target where we could be
+proved wrong.</li>
+<li><b>The most transferable thing we produced is not the shortlist.</b> It is two pieces of calibration:
+the stability axis works and is worth using, and the activity axis is not usable on an unseen enzyme.
+Anyone pointing this method at a new target now knows which half to trust.</li>
+<li>And the blind spot is named: neither method sees <b>domain-interface</b> effects. If your target's
+stability comes from how two domains pack, expect to miss it — exactly as we missed
+<span class="m">N433T</span>.</li>
+</ul>
+
+<div class="box warn">
+<h4>The honest boundary — say this before anyone pushes</h4>
+<p>We have not made RNA cheaper. We have produced a shortlist that, if it survives a thermal-shift assay,
+could lead to an enzyme that makes RNA cheaper. The gap between those two sentences is the whole wet-lab
+programme, and pretending otherwise is the fastest way to lose a judge who works in this field.</p>
+</div>
+
+<h2>11 · Delivery</h2>
 <ul class="tight">
 <li>Rehearse aloud <b>three times with a timer</b>. Three minutes is shorter than it sounds.</li>
 <li>Lead the failure, don't bury it. The teams who hide negative results are the ones who get found out.</li>
@@ -209,7 +261,7 @@ shortcut — and the app itself <i>is</i> native Swift, running on an iPhone.</p
 </ul>
 
 <div class="pagebreak"></div>
-<h2>11 · Your notes</h2>
+<h2>12 · Your notes</h2>
 <p class="small">Anything you want worked in: framings, analogies, slides, questions.</p>
 <h4>Ideas for the pitch</h4>
 <div class="notes"></div>

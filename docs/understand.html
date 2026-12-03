@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Running Hot — Understanding What We Built</title>
+<link rel="stylesheet" href="_print.css">
+<style>
+  .omar h2 { border-bottom-color:#1d6b8a; }
+  .afrah h2 { border-bottom-color:#7a3d8a; }
+  .sectioncover { break-before: page; padding: 24mm 0 10mm; border-bottom: 2pt solid #111; margin-bottom: 8mm; }
+  .sectioncover .who { font-family:"Helvetica Neue",sans-serif; font-size:9pt; letter-spacing:.18em; text-transform:uppercase; color:#777; }
+  .sectioncover h1 { font-size: 30pt; margin:.5mm 0 3mm; }
+  .sectioncover p { font-size:11pt; color:#444; max-width:150mm; }
+  .analogy { border-left:2.5pt solid #1d6b8a; background:#f2f7fa; padding:3mm 4.5mm 1mm; margin:3mm 0; break-inside:avoid; }
+  .analogy h4 { color:#15556e; margin-top:0; }
+  .mech { border-left:2.5pt solid #7a3d8a; background:#f8f4fa; padding:3mm 4.5mm 1mm; margin:3mm 0; break-inside:avoid; }
+  .mech h4 { color:#5e2d6b; margin-top:0; }
+  .q { font-family:"Helvetica Neue",sans-serif; font-size:10pt; font-weight:600; margin:4mm 0 1.5mm; color:#111; }
+  dl { margin:2mm 0 3mm; }
+  dt { font-family:"SF Mono",Menlo,monospace; font-size:9pt; font-weight:600; margin-top:2mm; }
+  dd { margin:0 0 1.5mm 0; font-size:9.5pt; color:#333; }
+</style></head><body>
+
+<h1>Running Hot — what we actually built</h1>
+<div class="meta">
+  <span><b>For</b> Omar &amp; Afrah</span>
+  <span><b>Read before</b> rehearsing the pitch</span>
+  <span><b>Two sections</b> one each, plus a shared opening</span>
+</div>
+
+<p class="lede">Read the shared part below, then your own section. Each section explains the <i>whole</i>
+project, not half of it — the difference is the language and the depth. By the end you should be able to
+answer any question in your half without looking at the other person.</p>
+
+<h2>The shared part: what we are doing, and why it matters</h2>
+
+<p class="q">In one sentence</p>
+<p>We used AI to work out which small changes to one specific protein would let it survive higher
+temperatures without breaking — and then, crucially, we tested whether the AI could be trusted before
+believing anything it told us.</p>
+
+<p class="q">Why that protein</p>
+<p>The protein is <b>T7 RNA polymerase</b>. It is the molecular machine that manufacturers use to produce
+RNA in a tube. Every mRNA vaccine, every mRNA drug, and a lot of RNA-based diagnostics are made using it.
+It is not exotic — it is the workhorse.</p>
+
+<p>It has two well-documented faults:</p>
+<ol class="tight">
+<li><b>It makes a mess.</b> Alongside the RNA you want, it produces up to half as much again of a
+by-product called double-stranded RNA. The human immune system treats that by-product as a danger signal,
+so it has to be removed, which means an extra and expensive purification step in the factory.</li>
+<li><b>It is fragile in heat.</b> It starts falling apart somewhere around 40–44&nbsp;°C. At 45&nbsp;°C
+it is already working ten times slower. So the whole process has to be kept cool.</li>
+</ol>
+
+<div class="box hot">
+<h4>The link between the two faults is the entire idea</h4>
+<p>If you run the reaction <b>hotter</b> — around 50&nbsp;°C — the double-stranded by-product largely stops
+forming. Published work shows it drops below 20% of what the normal enzyme produces at 37&nbsp;°C.</p>
+<p>So a single change — an enzyme that tolerates heat — fixes the purity problem <i>and</i> removes the
+need to keep everything cold. One fix, two problems. <b>The enzyme is the only thing standing in the
+way.</b></p>
+</div>
+
+<p class="q">Why hasn't someone just done it</p>
+<p>They have tried, for about a decade, and they keep hitting the same wall. Changes that make the enzyme
+tougher almost always make it slower. Across 54 published single changes, the relationship is strongly
+negative: on average a toughening change costs about 30% of the enzyme's working speed. The best
+computational attempt so far, a variant called <b>T7T+</b>, bought about 15&nbsp;°C of heat tolerance and
+gave up 41% of its activity to get it.</p>
+
+<p class="q">The gap we went after</p>
+<p>Two known changes — called <code>Q744R</code> and <code>H772R</code> — behave differently. They
+<b>give activity back</b> when combined with toughening changes. One variant that includes
+<code>Q744R</code> bought 10&nbsp;°C while keeping <b>90%</b> of its speed.</p>
+<p>So the trade-off is a strong tendency, not a physical law. There are exceptions. Nobody had gone
+hunting for the rest of them systematically, because doing so needs two different kinds of prediction —
+toughness and speed — applied to the same list of changes at the same time. Those tools normally live in
+different places.</p>
+
+<p class="q">What we actually produced</p>
+<ul class="tight">
+<li>A score for <b>all 16,378 possible single changes</b> to the enzyme — in 31.5 seconds.</li>
+<li>A test showing the toughness predictions are real, done <b>twice</b>, with two unrelated methods.</li>
+<li>A test showing the speed predictions are <b>not</b> usable here, with a number attached.</li>
+<li>A shortlist of <b>15 changes</b> that both methods agree on, for someone to test in a lab.</li>
+</ul>
+
+<div class="box">
+<h4>The thing that makes this different from most hackathon projects</h4>
+<p>Anyone can run an AI model and read out a ranking. The question a scientist asks is: <i>why should I
+believe that ranking?</i></p>
+<p>So before we predicted anything new, we wrote down four predictions about what the method <i>should</i>
+get right if it works, hid the known answers from ourselves, and checked. Two passed. Two failed. We are
+reporting all four. That is the difference between a demo and a result.</p>
+</div>
+
+<!-- ============================ OMAR ============================ -->
+<div class="omar">
+<div class="sectioncover">
+  <p class="who">Section one</p>
+  <h1>Omar</h1>
+  <p>Written assuming you know the computing and the maths but not the biology. Every biological term is
+  explained the first time it appears. Your half of the pitch is the method, the statistics and the
+  machinery — but you need the whole story to answer questions.</p>
+</div>
+
+<h2>1 · The biology you need, in plain terms</h2>
+
+<div class="analogy">
+<h4>What a protein is</h4>
+<p>A protein is a single long chain of beads. There are 20 kinds of bead, called <b>amino acids</b>. Our
+chain is <b>883 beads long</b>.</p>
+<p>The chain does not stay floppy — it folds up into one specific 3D shape, and that shape is what does
+the job. The folding is held together by thousands of individually weak forces. Think of a complicated
+origami held shut by hundreds of small magnets rather than glue.</p>
+<p><b>Heat is vibration.</b> Heat the protein and the chain shakes harder. Past some point the shaking
+beats the magnets, the origami springs open, and the machine stops working. That temperature is the
+protein's <b>melting point</b>, written <b>T<sub>m</sub></b>. For our enzyme it's 40–44&nbsp;°C.</p>
+</div>
+
+<div class="analogy">
+<h4>What our protein does</h4>
+<p>It is a copying machine. It reads DNA and writes out the matching RNA. In a factory you put DNA
+template, the four RNA building blocks, and this enzyme in a tube, and RNA comes out. That process is
+called <b>in vitro transcription</b> — "in vitro" just means "in a tube rather than in a cell".</p>
+<p>The by-product problem: sometimes the machine copies something it shouldn't, or copies its own output,
+and you end up with RNA stuck to RNA — <b>double-stranded RNA</b>. Our cells evolved to treat
+double-stranded RNA as a virus signature, so it triggers an immune reaction. That's why it has to be
+filtered out.</p>
+</div>
+
+<div class="analogy">
+<h4>What a mutation is</h4>
+<p>Swapping one bead in the chain for a different kind. We write it as <code>S430P</code>: at position
+430 the bead was S (serine), and we change it to P (proline).</p>
+<p>883 positions × 19 other possible beads = <b>16,777 possible single swaps</b>. We could score 16,378 of
+them (the structure file is missing 21 positions in a floppy region nobody could photograph).</p>
+<p>Two swaps come up constantly in our results, and both are standard tricks:</p>
+<ul class="tight">
+<li><b>Swapping something to proline.</b> Proline is the one bead that is rigid — it locks a kink into the
+chain. Putting it in a floppy loop stops that loop flapping about, which makes the whole thing harder to
+shake apart.</li>
+<li><b>Swapping away from glycine.</b> Glycine is the opposite: the smallest, floppiest bead. Removing one
+has the same effect for the same reason.</li>
+<li><b>Putting a bigger bead into a gap.</b> If the folded protein has an under-packed hollow inside it,
+filling that hollow with a bulkier bead makes the fold tighter.</li>
+</ul>
+<p>When our results came back full of exactly these three moves, that was mild evidence the model was doing
+real structural reasoning rather than memorising.</p>
+</div>
+
+<h2>2 · What we actually ran, and why each tool</h2>
+
+<dl>
+<dt>ProteinMPNN-ddG · structure in, number out</dt>
+<dd>This is an <b>inverse folding</b> model. A normal folding model goes sequence → shape. An inverse
+folding model goes the other way: given the shape, which beads <i>should</i> be at each position? If the
+model strongly prefers a different bead at some position than the one nature put there, that is a hint
+that swapping it would stabilise the fold. The <code>-ddG</code> version turns that preference into a
+number: <b>ΔΔG</b>, the predicted change in folding energy. Positive = more stable. It scored all 16,378
+in one job, 31.5 seconds, 4,167 tokens.</dd>
+
+<dt>TemStaPro · sequence in, number out</dt>
+<dd>Completely different approach. It runs the sequence through a <b>protein language model</b> — the same
+idea as a text language model, but trained on protein sequences instead of English. It never sees the 3D
+structure at all. Afrah ran this one on her own account, because Vecura only allows one job at a time per
+account.</dd>
+
+<dt>CatPred · the activity axis</dt>
+<dd>Predicts <b>k<sub>cat</sub></b>, the enzyme's turnover number — how many reactions one molecule of
+enzyme performs per second. This is the "speed" axis. It also reports its own uncertainty, which turned
+out to matter enormously.</dd>
+</dl>
+
+<div class="box">
+<h4>Why running two unrelated methods is the strongest thing we did</h4>
+<p>One model agreeing with the literature could be luck, or it could be that the model was trained on
+papers about this enzyme. Two models that share <b>no training data, no inputs and no assumptions</b>
+agreeing is much harder to explain away. One reads 3D coordinates; the other reads letters. If both point
+at the same mutations, something real is driving it.</p>
+</div>
+
+<h2>3 · The statistics, and what they do and don't say</h2>
+
+<p class="q">Percentile</p>
+<p>Class rank. "99.6th percentile" means that out of all 16,378 scored mutations, only 0.4% scored higher.</p>
+
+<p class="q">P1 — the recovery test, and the binomial</p>
+<p>Five mutations are published as stabilising. We hid them, scored everything blind, then looked at where
+they landed. Three of the five came out in the top 10%.</p>
+<p>Is that impressive? Under the null hypothesis — the model is useless and ranks randomly — each mutation
+has a 10% chance of landing in the top decile. The chance of getting 3 or more out of 5 that way is a
+binomial calculation: <b>p = 0.0086</b>. Less than one in a hundred. So yes.</p>
+
+<p class="q">The specificity control — and why we are being careful with it</p>
+<p>Here is the trap. What if the model doesn't detect <i>stability</i> at all, and instead just happens to
+like mutations that humans found interesting enough to publish? Then our test proves nothing.</p>
+<p>So we added a control group: ten mutations that are also published, also real, but published for a
+completely different reason — they reduce the double-stranded by-product. They are not stability
+mutations. A model that genuinely detects stability should leave them sitting at chance.</p>
+<p>It does. Stabilisers sit at a median percentile of 95.4; the controls sit at 51.6, which is chance.</p>
+<div class="box warn">
+<p><b>But say the caveat out loud.</b> A Mann–Whitney U test comparing the two groups gives
+<b>p = 0.178</b> — not significant. The reason is simply that there are only five stabilisers. With n = 5
+you cannot reach significance no matter how large the effect looks. The direction is right and the gap is
+large; the test is underpowered. Volunteering this before a judge spots it is worth more than the result
+itself.</p>
+</div>
+
+<p class="q">P2 and P3 — and the single most important number in the project</p>
+<p>These two tests were about the activity axis, and both failed. Here is the clean way to say why.</p>
+<p>We ran CatPred on wild type plus eight variants. Every prediction comes back as a number <i>plus an
+error bar</i>. The numbers are in <b>log₁₀ units</b> — so 1.0 means a tenfold difference.</p>
+<dl>
+<dt>Total spread across all nine sequences: 0.241</dt>
+<dd>That is the full range between the highest and lowest prediction, across variants that differ by as
+many as seven mutations.</dd>
+<dt>Mean error bar on a single prediction: 1.061</dt>
+<dd>That is the model's own stated uncertainty.</dd>
+</dl>
+<div class="analogy">
+<h4>The analogy to use if someone looks blank</h4>
+<p>It is like trying to measure the difference in height between two people using a ruler whose smallest
+marking is one kilometre. The difference is real. The instrument cannot see it.</p>
+<p>The ratio is <b>0.23</b> — every difference we want to read is about <b>4.4× smaller than the noise on
+the measurement reading it</b>. No amount of careful ranking fixes that.</p>
+</div>
+
+<p class="q">Aleatoric vs epistemic — the detail that makes this airtight</p>
+<p>CatPred splits its uncertainty into two kinds, and this distinction is worth understanding properly
+because it turns our failure from "the model was noisy" into "the model told us it didn't know".</p>
+<dl>
+<dt>Aleatoric uncertainty (0.38)</dt>
+<dd>Irreducible noise in the world. Real experiments scatter; two labs measuring the same enzyme get
+slightly different answers. More training data will not remove this.</dd>
+<dt>Epistemic uncertainty (1.06)</dt>
+<dd>The model's own ignorance. "I have not seen anything like this before." More training data
+<i>would</i> remove this.</dd>
+</dl>
+<p>For every single one of our sequences, the epistemic term <b>dominates</b>. The model is explicitly
+reporting that an 883-residue phage polymerase lies outside what it was trained on. That is not us
+guessing that it failed — it is the model saying so.</p>
+
+<h2>4 · The result, stated precisely</h2>
+<p>One axis validated, twice, by independent methods. One axis falsified, with a number. So what we hand
+over is honestly a <b>stability shortlist, not a Pareto front</b>.</p>
+<div class="analogy">
+<h4>What a Pareto front is, since you'll say the word</h4>
+<p>When you are optimising two things at once that trade against each other, the Pareto front is the set of
+options where you cannot improve one without making the other worse. Everything not on that front is
+strictly beaten by something on it.</p>
+<p>We set out to find the Pareto front of stability versus activity. We can only measure one of the two
+axes, so we cannot draw a front. Saying we did would require an activity number we have just finished
+proving we do not have. <b>This is the honesty line in the pitch — do not soften it.</b></p>
+</div>
+
+<h2>5 · Things you should be able to answer cold</h2>
+<ul class="tight">
+<li><b>Why 16,378 and not 16,777?</b> The crystal structure is missing 21 residues in a disordered loop
+(positions 56–71 and the first five). You cannot score what nobody could resolve.</li>
+<li><b>Why single-repeat?</b> We first ran it at 20 repeats for a better average. That job failed to
+finish. The single-repeat run completed in 31.5 s. So our numbers are noisier than an averaged run, and we
+say so.</li>
+<li><b>Why did you validate the numbering?</b> Because an off-by-one in residue numbering would silently
+invalidate everything. We checked all 27 published mutations against both the crystal structure and the
+reference sequence. 26 of 27 matched exactly in both; the one exception sits in the disordered loop.</li>
+<li><b>Why only one job at a time?</b> Vecura's education plan allows one concurrent job per seat. That is
+why Afrah ran the second method on her account — it was the only way to parallelise.</li>
+<li><b>What did it cost?</b> 4,167 tokens of 6,000,000 for the full scan. Cost was never the constraint;
+wall-clock time and the one-job limit were.</li>
+</ul>
+</div>
+
+<!-- ============================ AFRAH ============================ -->
+<div class="afrah">
+<div class="sectioncover">
+  <p class="who">Section two</p>
+  <h1>Afrah</h1>
+  <p>Written assuming the molecular biology is yours. This goes into the mechanism properly — domain
+  architecture, why specific substitutions do what they do, and the structural reason our models fail
+  where they fail. Your half of the pitch is everything about the protein and the chemistry.</p>
+</div>
+
+<h2>1 · The enzyme, properly</h2>
+<p>T7 RNA polymerase, 883 residues, ~98 kDa, single subunit — which is unusual and is exactly why industry
+uses it. It needs no accessory factors, no sigma factor, no holoenzyme assembly. One polypeptide,
+one promoter, and it transcribes.</p>
+
+<p class="q">Domain architecture (verbatim from the literature, and worth memorising)</p>
+<dl>
+<dt>N-terminal domain, residues 1–312</dt>
+<dd>Contains the C-helix (28–71), the promoter-binding subdomain (72–150 and 191–250), the H subdomain
+(151–190) and the C-linker (251–296). This is the part that handles promoter recognition and the
+initiation-to-elongation transition.</dd>
+<dt>C-terminal domain, 313–883 — the right-hand fold</dt>
+<dd>The classic polymerase architecture: <b>thumb</b> 330–410, <b>palm</b> 411–448 / 532–540 / 788–838,
+<b>fingers</b> 541–738 / 771–787, and the <b>specificity loop</b> 739–770, which reads the promoter.</dd>
+</dl>
+<p>The catalytic centre is the two-metal-ion mechanism: <b>D537</b> and <b>D812</b> in the palm coordinate
+the magnesium ions that perform phosphoryl transfer. We excluded those residues and the specificity loop
+from our candidate list outright — stabilising the active site is not a trade-off worth modelling.</p>
+
+<p class="q">Why the structure we used</p>
+<p>PDB <b>1QLN</b> — a transcribing initiation complex, so we get the protein with promoter DNA and the
+nascent RNA in place. 862 of 883 residues resolved, one gap at 56–71. We chose it over the elongation
+complexes (1MSW, 1H38) because the coverage is better and the single gap is in a region we were going to
+exclude anyway.</p>
+
+<h2>2 · The dsRNA problem, mechanistically</h2>
+<p>This is your strongest territory with Dr. Huang, so know it properly. Double-stranded RNA arises in IVT
+by several distinct routes:</p>
+<ul class="tight">
+<li><b>Antisense transcription</b> — the polymerase initiates from the wrong end or from the non-template
+strand, producing RNA complementary to the product.</li>
+<li><b>3′-end self-extension</b> — the product folds back on itself and the polymerase extends it using its
+own 3′ end as template. About 25% of transcripts pick up one extra 3′ cytosine, and about 32% pick up two.</li>
+<li><b>Promoter-independent initiation</b> on the product RNA itself.</li>
+</ul>
+<p>The consequences are immunological: dsRNA is a pathogen-associated molecular pattern. It is recognised
+by TLR3 and by PKR, which activates the interferon response, shuts down translation, and reduces the
+efficacy of the very therapeutic you are making. For a non-immunogenic protein-replacement therapy, where
+you may need expression up to a thousandfold above vaccine levels, this is a hard ceiling.</p>
+<p>Removal is by reverse-phase HPLC or cellulose chromatography. Both are costly, and both lose product,
+because the by-product shares size and physicochemical properties with the thing you want.</p>
+
+<div class="mech">
+<h4>Why temperature helps</h4>
+<p>Most of these routes depend on the RNA product forming transient secondary structure — folding back on
+itself so the polymerase can use it as a template. Raise the temperature and those transient duplexes melt
+before they can be extended. Running IVT at 50&nbsp;°C with a stabilised variant drops dsRNA below 20% of
+what wild type produces at 37&nbsp;°C.</p>
+<p>So thermostability is not really a convenience feature here. It is a <b>purity</b> intervention that
+happens to also remove the cold chain.</p>
+</div>
+
+<h2>3 · The published mutations and what they actually do</h2>
+<dl>
+<dt>S430P, N433T — the NTD–CTD interface</dt>
+<dd>Both strengthen contacts between the two domains. Note that this is a <b>quaternary-level</b> effect:
+the stabilisation comes from how two domains pack against each other, not from local backbone rigidity.
+Remember this — it is the key to our most interesting result.</dd>
+<dt>S633P — the O-helix</dt>
+<dd>A proline in a helix. Normally destabilising, because proline cannot donate the backbone amide hydrogen
+bond that helices depend on and it introduces a kink. Experimentally it helps here, probably by kinking the
+O-helix into a more favourable geometry. Both our models got this one wrong in opposite directions, which
+is itself informative.</dd>
+<dt>F849I, F880Y — within the CTD</dt>
+<dd>Core repacking. Both scored very highly on our structure model (99.5th and 95.4th percentile).</dd>
+<dt>Q744R, H772R — compensatory</dt>
+<dd>These are the interesting ones. They do not stabilise much on their own; they <b>restore activity</b>
+when combined with stabilising mutations. V7abcd carries Q744R and keeps ~90% of wild-type specific
+activity at 41&nbsp;°C, against T7T+ which has 30 mutations, no rescue, and retains 59%.</dd>
+</dl>
+<p>And the variants themselves: <b>M5</b> (S430P, N433T, S633P, F849I, F880Y) performs comparably to wild
+type at 37&nbsp;°C and much better at 50&nbsp;°C. <b>M5/G788A</b> is stable at 45&nbsp;°C and transcribes at
+50&nbsp;°C with maintained yield. <b>M30</b> (from PROSS plus greedy accumulation directed evolution) gets
+T<sub>m</sub> +8.5&nbsp;°C, roughly tenfold catalytic efficiency at 37&nbsp;°C, and roughly tenfold less dsRNA.</p>
+
+<h2>4 · Our result, and the mechanism behind our failure</h2>
+
+<p class="q">What both methods got right</p>
+<p>Structure model: S430P at the 99.6th percentile, F849I at 99.5, F880Y at 95.4. Sequence model: all four
+published thermostable variants scored above wild type, in sensible order, and four of five single
+stabilisers did too. Combined, 8 of 9 real stability mutations ranked above wild type on the independent
+method, p = 0.0195.</p>
+
+<div class="mech">
+<h4>N433T — the shared failure, and why it is the best thirty seconds of the pitch</h4>
+<p><code>N433T</code> is the one published stabiliser that <b>both</b> methods miss. The structure model
+puts it in the bottom 5%; the sequence model puts it below wild type.</p>
+<p>And we can say exactly why. N433T works at the <b>CTD–NTD interface</b> — it strengthens a contact
+between two domains. Now consider what each model can actually see:</p>
+<ul class="tight">
+<li>ProteinMPNN-ddG evaluates a single chain and asks what residue fits the local structural environment.
+A contact that only matters because of how two domains pack together is not in its field of view.</li>
+<li>TemStaPro reads sequence through a language model. It has no spatial representation at all, so a
+long-range tertiary or quaternary contact is invisible to it for a different reason.</li>
+</ul>
+<p>Two unrelated architectures, two different reasons, one shared blind spot — and the blind spot is
+<b>named and structural</b>, not a vague "models are imperfect" caveat. That is what makes it a finding
+rather than an excuse.</p>
+</div>
+
+<p class="q">The one position to point at on the 3D view</p>
+<p><b>A535.</b> Six different bulky hydrophobic substitutions at that single position all land in our top
+60 — M, W, F, Y, L, I. When a model wants <i>any</i> large hydrophobic residue at a position, that is the
+classic signature of an under-packed cavity in the core.</p>
+<p>But A535 sits <b>two residues from D537</b>, one of the two catalytic aspartates. Filling a cavity that
+close to the metal-coordinating residues is exactly the move that buys thermostability and costs turnover.
+It is the entire stability–activity trade-off compressed into one position, and it is visible on the
+structure tab of the app.</p>
+
+<h2>5 · The wet-lab plan, which you own</h2>
+<ol class="tight">
+<li>Order the top three candidates as synthetic gene fragments; clone into a T7 expression vector.</li>
+<li>Express in <i>E. coli</i> BL21(DE3), purify by His-tag affinity.</li>
+<li><b>Thermal shift assay</b> (differential scanning fluorimetry) against wild type and V7abcd as
+controls — this is the direct readout of whether we moved T<sub>m</sub> at all.</li>
+<li>IVT at 37, 45 and 50&nbsp;°C; quantify yield.</li>
+<li><b>dsRNA immunoblot</b> with the J2 antibody against wild type at 37&nbsp;°C as the reference.</li>
+</ol>
+<p><b>What would prove us wrong:</b> if the predicted stabilisers show no T<sub>m</sub> shift in step 3, the
+method is wrong for this target and we would want to know. Say that out loud — naming your own falsification
+condition is the single most credible thing you can do in front of a scientist.</p>
+
+<h2>6 · Questions aimed at you</h2>
+<ul class="tight">
+<li><b>"Why is proline stabilising?"</b> It reduces the conformational entropy of the unfolded state. The
+ring locks φ, so the unfolded chain has fewer accessible conformations, which raises the free energy of
+unfolding without changing the folded state much.</li>
+<li><b>"Why exclude the specificity loop?"</b> 739–770 reads the promoter. Mutating it risks changing
+promoter recognition, which is a functional change we are not trying to make and could not detect.</li>
+<li><b>"Is T<sub>m</sub> the same as T<sub>50</sub>?"</b> No, and do not let them be conflated. T<sub>m</sub>
+is a thermodynamic melting midpoint. T<sub>50</sub> is a functional half-inactivation temperature from a
+timed thermal challenge. T7T+'s 54.9&nbsp;°C is a T<sub>50</sub>; the 55.7&nbsp;°C figure elsewhere is a
+T<sub>m</sub>. They are not directly comparable.</li>
+<li><b>"How does TemStaPro know anything about temperature?"</b> It is trained on sequences from organisms
+with annotated growth temperatures — so the label is the organism's growth temperature, a proxy, not a
+measured melting point. Worth stating, because it is a genuine limitation.</li>
+<li><b>"Why not just do directed evolution?"</b> That is how M30 was made, and it works — but it is months
+of lab work. The point of this is to hand the lab 15 candidates instead of a library.</li>
+</ul>
+</div>
+
+<div class="box" style="break-before:page">
+<h4>The one paragraph you should both be able to give identically</h4>
+<p>"We tried to build a two-axis method for engineering an enzyme: find mutations that make T7 RNA
+polymerase survive heat without losing speed, because running the reaction hot would both remove the cold
+chain and suppress the immunogenic by-product. We validated the stability axis twice, with two methods that
+share nothing — three of five published stabilisers in the top decile out of 16,378, p = 0.0086, confirmed
+at 8 of 9 by an independent sequence model. We falsified the activity axis ourselves: its signal-to-noise
+is 0.23, meaning every difference we want to read is more than four times smaller than the model's own
+error bar. So what we are handing over is a validated stability shortlist of 15 candidates, not a Pareto
+front — and the next step is sixteen thermal shift assays, which cost less than the compute we already
+spent."</p>
+</div>
+
+</body></html>
