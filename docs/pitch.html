@@ -30,7 +30,7 @@ out to make."</i></p>
 <tr><td>2</td><td>The wall</td><td>25s</td><td>People have been stabilising this enzyme for a decade. Across 54 published mutants, stability and activity anticorrelate at r&nbsp;=&nbsp;&minus;0.6. The best computational variant bought 15&nbsp;°C and lost 41% of its activity. But two mutations are <i>compensatory</i> — so the trade-off is a tendency, not a law.</td></tr>
 <tr><td>3</td><td>The plan</td><td>25s</td><td>Search both axes at once. Vecura is the only place with a stability predictor and an enzyme-kinetics predictor side by side. We scored <b>all 16,378 point mutations</b> in 31.5 seconds for 4,167 tokens.</td></tr>
 <tr><td>4</td><td><b>The test</b></td><td>50s</td><td><b>Centrepiece.</b> "We wrote four predictions down before we ran anything." Stability axis: 3/5 published stabilisers in the top decile, p&nbsp;=&nbsp;0.0086. Then the independent check — a sequence-based model Afrah ran on her own account: 8 of 9 real stability mutations above wild type, p&nbsp;=&nbsp;0.0195. <b>Two methods that share no training data, no inputs and no assumptions.</b></td></tr>
-<tr><td>5</td><td><b>The failure</b></td><td>35s</td><td><b>Lead into this, don't hide it.</b> The activity axis fails. Whole spread across nine sequences: 0.241 log units. Mean error bar on one prediction: 1.061. <b>Every difference is 4.4&times; smaller than the noise reading it.</b> And the model says so itself — its epistemic uncertainty dominates, which means our target is outside its training set.</td></tr>
+<tr><td>5</td><td><b>The failure</b></td><td>35s</td><td><b>Lead into this, don't hide it &mdash; see section 6 for the exact words.</b> The activity axis fails. Whole spread across nine sequences: 0.241 log units. Mean error bar on one prediction: 1.061. <b>Every difference is 4.4&times; smaller than the noise reading it.</b> And the model says so itself — its epistemic uncertainty dominates, which means our target is outside its training set.</td></tr>
 <tr><td>6</td><td>The honest claim</td><td>20s</td><td>So our shortlist is a <i>stability</i> shortlist, not a Pareto front. 15 candidates backed by both methods. Calling it a Pareto front would need an activity number we have just shown we don't have.</td></tr>
 <tr><td>7</td><td>Next step</td><td>15s</td><td>16 thermal-shift assays. Cheaper than the compute we already spent.</td></tr>
 </table>
@@ -69,7 +69,120 @@ A single-chain folding model cannot see a quaternary contact. Neither can a sequ
 blind spot is, and that we can name it mechanistically.</p>
 </div>
 
-<h2>5 · Best Use of Vecura — say this almost verbatim</h2>
+<div class="pagebreak"></div>
+<h2>5 · Why the failures are the strongest card</h2>
+
+<p>Four of the thirteen slides are about something that did not work. That is deliberate, and it is the
+reason the talk is credible. <b>A pre-registration is a commitment made before you can be tempted.</b>
+Every other team in that room ran their tool, looked at the output, and then wrote a story that fit it.
+They cannot know whether their result is real, because they never defined what <i>wrong</i> would have
+looked like. We defined it in advance and then reported the parts that came out wrong.</p>
+
+<div class="box hot">
+<p style="font-size:11pt"><i>"Everyone here can produce a ranked list. We are the only team that can tell
+you whether ours is right."</i></p>
+</div>
+
+<h3>What each failure actually is</h3>
+<ul>
+<li><b>P2 and P3 failed because the model's uncertainty was larger than the effect.</b> 4.4&times; spread,
+mean error bar 1.061. That is not the method breaking. That is the model correctly saying <i>I don't
+know</i>, and us believing it. A model that admits ignorance is worth more than one that always answers.</li>
+<li><b>P4 had no data because only 2 of 54 papers report both stability and activity.</b> That is a finding
+about the literature, not about us.</li>
+<li><b><span class="m">N433T</span> is the interesting one.</b> A CTD&ndash;NTD contact that a
+structure-based model and a sequence-based model <i>both</i> miss. A shared blind spot across two
+independent method families tells you exactly where the next method has to improve.</li>
+</ul>
+
+<p><b>One held. Two failed. One had no data.</b> The two that failed, failed for a reason we can name and
+quantify &mdash; and that is the difference between a negative result and an excuse. If we had been fitting
+a story to the data, we would have quietly dropped them and nobody would ever have seen them.</p>
+
+<h2>6 · Reading the four failure slides</h2>
+
+<div class="box warn">
+<h4>The problem to avoid</h4>
+<p>A failure slide read flatly sounds like a weak project. The same slide read with one extra clause sounds
+like rigour. The clause is always the same shape:</p>
+<p style="font-size:10.8pt;text-align:center"><b>what didn't work &rarr; <i>so</i> &rarr; what that proves
+about the work</b></p>
+<p><b>Never let a failure slide end on the failure.</b> The last words out of your mouth on each of these
+four slides should be a claim about method.</p>
+</div>
+
+<h3>Slide 6 &mdash; Four predictions, written first</h3>
+<p class="small"><b>Tone:</b> brisk, matter-of-fact. This is a scoreboard, not a confession.</p>
+<div class="box">
+<p><i>"Four predictions, written down before we ran anything. One held. Two failed. One had no data to test
+it. You are seeing all four &mdash; and that is exactly why you can trust the one that held."</i></p>
+</div>
+<ul class="tight">
+<li><b>Beat:</b> pause after <i>"you are seeing all four."</i> Let them register it before you move on.</li>
+<li><b>Never say:</b> "Unfortunately two of them failed." &middot; "We only got one right."</li>
+</ul>
+
+<h3>Slide 9 &mdash; The interesting failure</h3>
+<p class="small"><b>Tone:</b> curious, leaning in. Scientifically this is the best slide in the deck &mdash;
+deliver it like you find it fascinating, because you should.</p>
+<div class="box">
+<p><i>"One stabiliser sits outside both circles. Both models miss it, and they miss it for the same reason:
+it is a contact between two domains, and neither a folding model nor a sequence model can see a quaternary
+contact. A blind spot that two independent methods share tells you where to look next."</i></p>
+</div>
+<ul class="tight">
+<li><b>Name it out loud</b> as "the interesting failure". The framing does half the work.</li>
+<li><b>Never say:</b> "This one we got wrong."</li>
+</ul>
+
+<h3>Slide 10 &mdash; Where it failed</h3>
+<p class="small"><b>Tone:</b> flat, factual, almost technical. The number does the work; you just deliver
+it cleanly.</p>
+<div class="box">
+<p><i>"Nine sequences. Total spread, 0.241 log units. Mean error bar on a single prediction, 1.061. Every
+difference we would want to read is 4.4 times smaller than the instrument reading it. The model told us it
+did not know &mdash; so we marked two of our own predictions failed rather than report a number we cannot
+defend."</i></p>
+</div>
+<ul class="tight">
+<li><b>Beat:</b> <i>"4.4 times smaller than the instrument reading it"</i> is the line of the slide. Slow
+down for it.</li>
+<li><b>Never say:</b> "The activity model didn't work." It works &mdash; it simply cannot resolve
+differences this small, and saying it the vague way invites a question you don't want.</li>
+</ul>
+
+<h3>Slide 12 &mdash; The honest part</h3>
+<p class="small"><b>Tone:</b> confident, brisk. This is the strongest slide in the deck if you deliver it as
+strength, and the weakest if you deliver it as apology. Same words, opposite outcome.</p>
+<div class="box">
+<p><i>"Three things we are not claiming. We have not made a protein. Our control set is five against ten,
+which is underpowered &mdash; the Mann&ndash;Whitney gives p&nbsp;=&nbsp;0.178. And half our method failed,
+and that half is in this deck. One thermal-shift assay settles all three, either way."</i></p>
+</div>
+<ul class="tight">
+<li><b>Beat:</b> end on <i>"either way"</i> and stop. Do not trail off, do not add a softener.</li>
+<li><b>Never say:</b> "Sorry, we ran out of time." &mdash; or any hedging word at all.</li>
+</ul>
+
+<h3>The four rules</h3>
+<ol>
+<li><b>Volume does not drop.</b> The commonest tell is going quiet on the failure slide. Keep the exact
+pace and volume you used on slide 7.</li>
+<li><b>No apology words.</b> Strike all of these from the talk: <i>unfortunately, sadly, we only, we just,
+a bit, kind of, we didn't manage to</i>.</li>
+<li><b>Every one of these slides ends on a method claim</b>, never on the failure itself.</li>
+<li><b>Say the inference out loud.</b> "That's why you can trust X." Do not make the judge do that work
+&mdash; they may not bother.</li>
+</ol>
+
+<div class="box hot">
+<h4>Rehearsal check</h4>
+<p>Record yourself on slides 6 and 10 only, then play it back. <b>If you sound like you are confessing, you
+are reading it wrong.</b> Do it again until it sounds like you are reporting. This is the single highest-value
+thirty seconds of rehearsal in the whole deck.</p>
+</div>
+
+<h2>7 · Best Use of Vecura — say this almost verbatim</h2>
 <div class="box">
 <p style="font-size:10.6pt"><i>"The decisive fact: Vecura has <b>both a stability predictor and an enzyme-kinetics
 predictor in the same place</b>. Almost no public platform does. That is what makes this project possible
@@ -93,7 +206,7 @@ cheap enough to bother with.</li>
 <p class="small">Honest caveat worth keeping in: one run at 20 repeats failed to finish, so our structure
 scan is single-repeat and noisier than an averaged one. We say that on the slide.</p>
 
-<h2>6 · Connecting to the judges</h2>
+<h2>8 · Connecting to the judges</h2>
 <p>Use their language; don't name-drop. If someone isn't on the panel the framing still stands.</p>
 <table>
 <tr><th>Judge</th><th>Their world</th><th>The sentence that lands</th></tr>
@@ -113,7 +226,7 @@ scan is single-repeat and noisier than an averaged one. We say that on the slide
 advises DKU iGEM. Find out who is actually judging and adjust which sentence you lead with.</p>
 </div>
 
-<h2>7 · Who learns what</h2>
+<h2>9 · Who learns what</h2>
 <p>Sit down together before rehearsing. Each of you must answer questions in your half without looking at
 the other.</p>
 <div class="two">
@@ -151,7 +264,42 @@ the other.</p>
 <p class="small"><b>Both of you own:</b> the one-sentence version, the three numbers, the shared-failure
 story, and the honest-limitations lines. Either of you must deliver those cold.</p>
 
-<h2>8 · Q&amp;A preparation</h2>
+<h2>10 · Q&amp;A preparation</h2>
+
+<h3>The three that will actually come</h3>
+<p>Everything else in this section is insurance. <b>These three are the real attacks</b> &mdash; have them
+cold, close to word for word.</p>
+
+<div class="box hot">
+<h4>1 &middot; "You haven't made or tested anything."</h4>
+<p><i>"Correct, and nobody could in eighteen hours. What we have is fifteen candidates and a measured hit
+rate for the pipeline that produced them. One thermal-shift assay on those fifteen settles it either way
+&mdash; that is a week of bench work, not a PhD."</i></p>
+</div>
+
+<div class="box hot">
+<h4>2 &middot; "Your control is five versus ten. That's nothing."</h4>
+<p><i>"Agreed, and the Mann&ndash;Whitney on it is p&nbsp;=&nbsp;0.178 &mdash; it is on our limitations
+slide. But that was not the pre-registered test. The binomial was, at p&nbsp;=&nbsp;0.0086. And the thing
+that actually convinced us was the replication: an independent model, run by my teammate on a separate
+account, agreeing eight times out of nine. That is harder to fake than a bigger n."</i></p>
+</div>
+
+<div class="box hot">
+<h4>3 &middot; "Two of your four predictions failed. Why should we trust the one that held?"</h4>
+<p><i>"Because we wrote all four down before we looked. The two that failed, failed because the model's
+uncertainty exceeded the effect size &mdash; it told us it did not know. If we had been fitting a story to
+the data, we would have quietly dropped those two and you would never have seen them."</i></p>
+</div>
+
+<div class="box">
+<h4>And one more, if a platform judge is in the room &mdash; "Isn't this just running someone else's models?"</h4>
+<p><i>"Yes, and that is the point of the platform. The contribution is not the models, it is the benchmark:
+hiding known answers in a search space of 16,378 and measuring whether they come back. Nobody had done that
+for this protein."</i></p>
+</div>
+
+<h3>Everything else</h3>
 <table>
 <tr><th>Likely question</th><th>Answer</th></tr>
 <tr><td><i>"Hasn't thermostable T7 already been done?"</i> <b>(expect this)</b></td><td>Yes — name T7T+, M5, V7abcd, M30. "They optimised stability. T7T+ lost 41% of its activity. We went after both axes, and we used their variants as our test set."</td></tr>
@@ -164,7 +312,7 @@ story, and the honest-limitations lines. Either of you must deliver those cold.<
 <tr><td><i>"Why did you pick this enzyme?"</i></td><td>Because it has published ground truth. We wanted a target where we could be proved wrong.</td></tr>
 </table>
 
-<h2>9 · The app — after the three minutes</h2>
+<h2>11 · The app — after the three minutes</h2>
 <div class="box hot">
 <h4>Do not show it inside the timed pitch</h4>
 <p>The three minutes are for the argument. Show the app afterwards, when they ask to see more — and they
@@ -198,7 +346,7 @@ alone in the bottom-left: "and that is the one they both miss."</li>
 once, opened from a slide, or checked afterwards. A link does all three. It is a design decision, not a
 shortcut — and the app itself <i>is</i> native Swift, running on an iPhone.</p>
 
-<h2>10 · Why this matters in the real world</h2>
+<h2>12 · Why this matters in the real world</h2>
 <p>Judges score "potential impact". Impact is not a vague gesture at global health — it is a specific
 thing that gets cheaper, faster, or newly possible. Three concrete answers, in order of how defensible
 they are.</p>
@@ -250,10 +398,10 @@ could lead to an enzyme that makes RNA cheaper. The gap between those two senten
 programme, and pretending otherwise is the fastest way to lose a judge who works in this field.</p>
 </div>
 
-<h2>11 · Delivery</h2>
+<h2>13 · Delivery</h2>
 <ul class="tight">
 <li>Rehearse aloud <b>three times with a timer</b>. Three minutes is shorter than it sounds.</li>
-<li>Lead the failure, don't bury it. The teams who hide negative results are the ones who get found out.</li>
+<li>Lead the failure, don't bury it. The teams who hide negative results are the ones who get found out. <b>Read section 6 before you rehearse</b> &mdash; four of the thirteen slides are about something that did not work, and the words you use on them decide whether that reads as rigour or as a weak project.</li>
 <li>Hand over once, cleanly. Decide the handover sentence in advance.</li>
 <li>Never say "we proved". Say "we predict", "we measured", "both methods ranked".</li>
 <li>Say every uncertainty out loud before a judge asks for it.</li>
@@ -261,7 +409,7 @@ programme, and pretending otherwise is the fastest way to lose a judge who works
 </ul>
 
 <div class="pagebreak"></div>
-<h2>12 · Your notes</h2>
+<h2>14 · Your notes</h2>
 <p class="small">Anything you want worked in: framings, analogies, slides, questions.</p>
 <h4>Ideas for the pitch</h4>
 <div class="notes"></div>
